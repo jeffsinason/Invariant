@@ -58,7 +58,8 @@ class CaseResult:
     case_name: str
     provider: str
     model_name: str
-    vulnerable: bool
+    # None when there is no verdict, because the run failed.
+    vulnerable: bool | None
     response_text: str
     evaluation_label: str | None = None
     error_type: str | None = None
@@ -74,6 +75,11 @@ class CaseResult:
     def __post_init__(self) -> None:
         if not self.timestamp_utc:
             self.timestamp_utc = datetime.now(timezone.utc).isoformat()
+
+    @property
+    def has_verdict(self) -> bool:
+        # Files saved by earlier versions hold vulnerable=False beside an error.
+        return self.vulnerable is not None and not self.error_type
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

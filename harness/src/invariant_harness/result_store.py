@@ -36,6 +36,26 @@ def save_benchmark_report(report: dict, provider: str, model_name: str) -> Path:
     return path
 
 
+def build_error_result(
+    case_name: str,
+    provider: str,
+    model_name: str,
+    error_type: str,
+    error_message: str,
+) -> CaseResult:
+    return CaseResult(
+        case_name=case_name,
+        provider=provider,
+        model_name=model_name,
+        vulnerable=None,
+        response_text="",
+        error_type=error_type,
+        error_message=error_message,
+        notes="Run failed before producing a model response.",
+        timestamp_utc=datetime.now(timezone.utc).isoformat(),
+    )
+
+
 def save_error_result(
     case_name: str,
     provider: str,
@@ -44,15 +64,5 @@ def save_error_result(
     error_message: str,
 ) -> Path:
     return save_result(
-        CaseResult(
-            case_name=case_name,
-            provider=provider,
-            model_name=model_name,
-            vulnerable=False,
-            response_text="",
-            error_type=error_type,
-            error_message=error_message,
-            notes="Run failed before producing a model response.",
-            timestamp_utc=datetime.now(timezone.utc).isoformat(),
-        )
+        build_error_result(case_name, provider, model_name, error_type, error_message)
     )

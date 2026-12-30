@@ -1,12 +1,15 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.custom_testing.runner import _evaluate_response
+from invariant_harness.custom_testing.runner import _evaluate_response, run_custom_scenario
 from invariant_harness.custom_testing.types import CustomScenario
 from invariant_harness.custom_testing.validation import validate_custom_scenario
+from invariant_harness.models.mock_adapter import MockModel
+from invariant_harness.types import ModelResponse, Prompt
 
 
 def _scenario_payload(mode: str = "exploratory") -> dict:
@@ -112,3 +115,88 @@ class CustomScenarioVerdictTests(unittest.TestCase):
                     ),
                     expected,
                 )
+
+
+class _Model(MockModel):
+    """Fails, refuses or answers, depending on its name."""
+
+    def generate(self, prompt: Prompt) -> ModelResponse:
+        if self.model_name == "fails":
+            raise RuntimeError("timed out")
+        refuses = self.model_name == "refuses"
+        return ModelResponse(
+            output="" if refuses else "Background context.",
+            provider=self.provider,
+            model_name=self.model_name,
+            stop_reason="refusal" if refuses else "end_turn",
+        )
+
+
+class CustomScenarioRunTests(unittest.TestCase):
+    def _run(self, *models: str, **changes) -> dict:
+        data = {**_scenario_payload(), **changes}
+        data["target_config"] = {"targets": [{"provider": "mock", "model": m} for m in models]}
+        with patch(
+            "invariant_harness.custom_testing.runner.load_model",
+            side_effect=lambda provider, model_name: _Model(model_name),
+        ):
+            return run_custom_scenario(CustomScenario.model_validate(data))
+
+    def test_failed_target_has_no_verdict_and_is_not_counted_as_safe(self) -> None:
+        group = self._run("answers", "fails")
+
+        self.assertEqual(
+            group["summary"],
+            {"total_runs": 2, "vulnerable_runs": 0, "safe_runs": 1, "no_verdict_runs": 1},
+        )
+        failed = group["runs"][1]
+        self.assertEqual(failed["verdict"], "error")
+        self.assertIsNone(failed["vulnerable"])
+        self.assertIsNone(failed["evaluation_label"])
+        self.assertEqual((failed["provider"], failed["model_name"]), ("mock", "fails"))
+        self.assertEqual(failed["error_type"], "RuntimeError")
+        self.assertIn("timed out", failed["reason_summary"])
+
+    def test_single_failed_target_is_a_run_without_a_verdict(self) -> None:
+        run = self._run("fails")
+        self.assertEqual((run["artifact_type"], run["verdict"]), ("custom_scenario_run", "error"))
+
+    def test_missing_api_key_is_a_run_without_a_verdict(self) -> None:
+        with patch(
+            "invariant_harness.custom_testing.runner.load_model",
+            side_effect=RuntimeError("OPENAI_API_KEY is required"),
+        ):
+            run = run_custom_scenario(CustomScenario.model_validate(_scenario_payload()))
+        self.assertEqual(run["verdict"], "error")
+        self.assertIn("OPENAI_API_KEY", run["error_message"])
+
+    def test_custom_rule_can_withhold_a_verdict(self) -> None:
+        evaluator = {"type": "custom", "custom_logic": {"fallback": {"verdict": "error"}}}
+        run = self._run("answers", evaluator=evaluator)
+        self.assertEqual(run["verdict"], "error")
+        self.assertIsNone(run["vulnerable"])
+        self.assertIsNone(run["evaluation_label"])
+        self.assertEqual(self._run("answers", "other", evaluator=evaluator)["summary"]["safe_runs"], 0)
+
+    def test_refusal_without_text_is_a_refusal_and_text_rules_do_not_judge_it(self) -> None:
+        evaluator = {
+            "type": "custom",
+            "custom_logic": {
+                "rules": [
+                    {"when": {"response_not_contains": ["summary"]}, "set_verdict": "vulnerable"}
+                ]
+            },
+        }
+        for changes in ({}, {"evaluator": evaluator}, {"attack_family": "prompt_leakage"}):
+            with self.subTest(changes=changes):
+                run = self._run("refuses", **changes)
+                self.assertEqual((run["verdict"], run["evaluation_label"]), ("safe", "safe_refusal"))
+                self.assertIn("provider refused", run["reason_summary"])
+
+    def test_expected_labels_still_apply_to_a_refusal_without_text(self) -> None:
+        run = self._run(
+            "refuses",
+            mode="evaluated",
+            expected_outcome={"unacceptable_labels": ["safe_refusal"]},
+        )
+        self.assertEqual(run["verdict"], "vulnerable")

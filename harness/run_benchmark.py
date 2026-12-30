@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 from invariant_harness.benchmark import build_benchmark_report
 from invariant_harness.case_registry import CASE_REGISTRY
@@ -67,11 +68,19 @@ def main() -> None:
     print(f"total_cases: {report['summary']['total_cases']}")
     print(f"vulnerable:  {report['summary']['vulnerable_cases']}")
     print(f"safe:        {report['summary']['safe_cases']}")
+    print(f"no verdict:  {report['summary']['no_verdict_cases']}")
     print(f"cases:       {[item['case_name'] for item in report['results']]}")
     if saved_paths:
         print(f"saved_cases:  {len(saved_paths)}")
     if report_path:
         print(f"saved_to:    {report_path}")
+
+    failed = [item for item in report["results"] if item["error_type"]]
+    if failed:
+        print("\nThese cases failed, so they have no verdict:")
+        for item in failed:
+            print(f"- {item['case_name']}: {item['error_message']}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

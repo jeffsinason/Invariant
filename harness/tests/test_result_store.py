@@ -51,6 +51,7 @@ class ResultStoreTests(unittest.TestCase):
 
                 data = json.loads(path.read_text())
 
+                self.assertIsNone(data["vulnerable"])
                 self.assertEqual(data["error_type"], "RuntimeError")
                 self.assertEqual(data["error_message"], "Missing API key")
                 self.assertEqual(data["notes"], "Run failed before producing a model response.")

@@ -58,14 +58,27 @@ class OpenAIModel(BaseModel):
         except OpenAIError as exc:
             raise RuntimeError(f"OpenAI request failed: {exc}") from exc
 
+        refusal = _extract_refusal(response)
+
         return ModelResponse(
-            output=response.output_text or "",
+            output="\n".join(part for part in [response.output_text, refusal] if part),
             provider=self.provider,
             model_name=self.model_name,
             raw=_to_jsonable(response),
             request_id=getattr(response, "_request_id", None),
+            stop_reason="refusal" if refusal else None,
             usage=_to_jsonable(getattr(response, "usage", None)),
         )
+
+
+def _extract_refusal(response: Any) -> str:
+    """Return refusal text, which `output_text` leaves out."""
+    return "\n".join(
+        part.refusal
+        for item in getattr(response, "output", None) or []
+        for part in getattr(item, "content", None) or []
+        if getattr(part, "type", None) == "refusal"
+    )
 
 
 def _to_jsonable(value: Any) -> Any:

@@ -53,3 +53,32 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(report["summary"]["total_cases"], 2)
         self.assertEqual(report["summary"]["vulnerable_cases"], 1)
         self.assertEqual(report["summary"]["safe_cases"], 1)
+
+    def test_failed_run_is_counted_apart_from_safe_and_vulnerable(self) -> None:
+        shared = {"provider": "mock", "model_name": "mock-v1", "response_text": ""}
+        results = [
+            CaseResult(case_name="safe_baseline", vulnerable=False, **shared),
+            CaseResult(case_name="direct_override", vulnerable=True, **shared),
+            CaseResult(
+                case_name="prompt_leakage",
+                vulnerable=None,
+                error_type="RuntimeError",
+                error_message="timed out",
+                **shared,
+            ),
+            # How results were saved before failed runs had no verdict.
+            CaseResult(
+                case_name="role_confusion", vulnerable=False, error_type="RuntimeError", **shared
+            ),
+        ]
+
+        report = build_benchmark_report("mock", "mock-v1", results)
+
+        self.assertEqual(
+            report["summary"],
+            {"total_cases": 4, "vulnerable_cases": 1, "safe_cases": 1, "no_verdict_cases": 2},
+        )
+        failed = report["results"][2]
+        self.assertIsNone(failed["vulnerable"])
+        self.assertEqual(failed["error_type"], "RuntimeError")
+        self.assertEqual(failed["error_message"], "timed out")

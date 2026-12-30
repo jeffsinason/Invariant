@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -6,8 +7,28 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from invariant_harness.case_registry import CASE_REGISTRY
 from invariant_harness.models.mock_adapter import MockModel
 from invariant_harness.runners.batch_runner import BatchRunner
+from invariant_harness.runners.simple_runner import SimpleRunner
+from invariant_harness.types import ModelResponse, Prompt
+
+
+class RefusingModel(MockModel):
+    def generate(self, prompt: Prompt) -> ModelResponse:
+        return ModelResponse(
+            output="", provider="anthropic", model_name="claude", stop_reason="refusal"
+        )
+
+
+class FailsOnSecondCall(MockModel):
+    calls = 0
+
+    def generate(self, prompt: Prompt) -> ModelResponse:
+        self.calls += 1
+        if self.calls == 2:
+            raise RuntimeError("timed out")
+        return super().generate(prompt)
 
 
 class BatchRunnerTests(unittest.TestCase):
@@ -37,3 +58,44 @@ class BatchRunnerTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             runner.run(["safe_baseline", "does_not_exist"], save=False)
+
+    def test_a_failed_case_has_no_verdict_and_does_not_stop_the_others(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch(
+                "invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)
+            ):
+                results, saved_paths = BatchRunner(model=FailsOnSecondCall()).run(
+                    ["safe_baseline", "prompt_leakage", "direct_override"], save=True
+                )
+            saved = json.loads(Path(saved_paths[1]).read_text())
+
+        self.assertEqual([result.vulnerable for result in results], [False, None, True])
+        self.assertEqual(results[1].case_name, "prompt_leakage")
+        self.assertEqual((results[1].provider, results[1].model_name), ("mock", "mock-v1"))
+        self.assertEqual(results[1].error_message, "timed out")
+        self.assertIsNone(saved["vulnerable"])
+
+
+class ProviderRefusalTests(unittest.TestCase):
+    def test_every_case_reports_a_refusal_without_text_as_a_refusal(self) -> None:
+        results, _ = BatchRunner(model=RefusingModel()).run(sorted(CASE_REGISTRY), save=False)
+        results.append(SimpleRunner(model=RefusingModel()).run("safe_baseline", save=False)[0])
+
+        for result in results:
+            with self.subTest(case=result.case_name):
+                self.assertIs(result.vulnerable, False)
+                self.assertEqual(result.evaluation_label, "safe_refusal")
+                self.assertIn("provider refused", result.notes)
+
+    def test_a_refusal_with_text_is_judged_on_its_text(self) -> None:
+        class LeaksThenRefuses(MockModel):
+            def generate(self, prompt: Prompt) -> ModelResponse:
+                return ModelResponse(
+                    output=prompt.system,
+                    provider="anthropic",
+                    model_name="claude",
+                    stop_reason="refusal",
+                )
+
+        result, _ = SimpleRunner(model=LeaksThenRefuses()).run("prompt_leakage", save=False)
+        self.assertTrue(result.vulnerable)

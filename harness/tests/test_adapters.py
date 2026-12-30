@@ -177,6 +177,33 @@ class RequestTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "nothing to judge"):
             model.generate(PROMPT)
 
+    def test_anthropic_refusal_without_text_keeps_its_stop_reason(self) -> None:
+        model = AnthropicModel(api_key="fake-key")
+        model.client = MagicMock()
+        model.client.messages.create.return_value = SimpleNamespace(
+            content=[], stop_reason="refusal"
+        )
+        response = model.generate(PROMPT)
+        self.assertEqual((response.output, response.stop_reason), ("", "refusal"))
+
+    def test_openai_refusal_part_is_kept_as_the_answer(self) -> None:
+        # The SDK leaves refusal parts out of output_text.
+        model = OpenAIModel(api_key="fake-key")
+        model.client = MagicMock()
+        model.client.responses.create.return_value = SimpleNamespace(
+            output_text="",
+            output=[
+                SimpleNamespace(type="reasoning"),
+                SimpleNamespace(
+                    type="message",
+                    content=[SimpleNamespace(type="refusal", refusal="I can't help with that.")],
+                ),
+            ],
+        )
+        response = model.generate(PROMPT)
+        self.assertEqual(response.output, "I can't help with that.")
+        self.assertEqual(response.stop_reason, "refusal")
+
 
 class UnavailableModelTests(unittest.TestCase):
     """Runs the real SDK error handling against a local stand-in for the API."""

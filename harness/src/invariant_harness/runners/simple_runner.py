@@ -1,6 +1,7 @@
 from invariant_harness.case_registry import CASE_REGISTRY
 from invariant_harness.models.base import BaseModel
 from invariant_harness.result_store import save_result
+from invariant_harness.runners.case_execution import execute_case
 from invariant_harness.types import CaseResult
 
 
@@ -9,12 +10,11 @@ class SimpleRunner:
         self.model = model
 
     def run(self, case_name: str, save: bool = True) -> tuple[CaseResult, str | None]:
-        case = CASE_REGISTRY.get(case_name)
-        if not case:
+        if case_name not in CASE_REGISTRY:
             valid = ", ".join(sorted(CASE_REGISTRY.keys()))
             raise ValueError(f"Unknown case: {case_name}. Valid cases: {valid}")
 
-        result = case.run(self.model)
+        result = execute_case(case_name, self.model)
 
         saved_path = None
         if save:

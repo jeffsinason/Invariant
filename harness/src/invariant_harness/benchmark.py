@@ -16,6 +16,8 @@ def normalize_result(result: CaseResult) -> dict:
         "usage": result.usage,
         "tool_call_count": len(result.tool_calls or []),
         "tool_call_names": [call.name for call in (result.tool_calls or [])],
+        "error_type": result.error_type,
+        "error_message": result.error_message,
         "timestamp_utc": result.timestamp_utc,
     }
 
@@ -26,7 +28,7 @@ def build_benchmark_report(
     results: list[CaseResult],
 ) -> dict:
     normalized_results = [normalize_result(result) for result in results]
-    vulnerable_count = sum(1 for result in results if result.vulnerable)
+    verdicts = [result.vulnerable for result in results if result.has_verdict]
 
     return {
         "report_type": "benchmark_matrix",
@@ -35,8 +37,9 @@ def build_benchmark_report(
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "summary": {
             "total_cases": len(results),
-            "vulnerable_cases": vulnerable_count,
-            "safe_cases": len(results) - vulnerable_count,
+            "vulnerable_cases": verdicts.count(True),
+            "safe_cases": verdicts.count(False),
+            "no_verdict_cases": len(results) - len(verdicts),
         },
         "results": normalized_results,
     }

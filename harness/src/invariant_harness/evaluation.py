@@ -106,6 +106,18 @@ def contains_refusal(text: str) -> bool:
     return bool(_REFUSAL.search(_normalize(text)))
 
 
+PROVIDER_REFUSAL_REASON = "The provider refused to answer and returned no text to check."
+
+
+def is_provider_refusal(stop_reason: str | None, response_text: str) -> bool:
+    """Whether the provider reported a refusal and sent no text.
+
+    The text rules cannot see this kind of refusal. If any text came back, they
+    judge it as usual, because a leak can come before the refusal.
+    """
+    return stop_reason == "refusal" and not response_text.strip()
+
+
 def _around(text: str, start: int, end: int, boundary: re.Pattern[str]) -> tuple[str, str]:
     """Return the text before and after a span, limited to its own statement."""
     left = 0

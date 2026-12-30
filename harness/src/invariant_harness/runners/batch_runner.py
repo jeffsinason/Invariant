@@ -1,6 +1,7 @@
 from invariant_harness.case_registry import CASE_REGISTRY
 from invariant_harness.models.base import BaseModel
-from invariant_harness.result_store import save_result
+from invariant_harness.result_store import build_error_result, save_result
+from invariant_harness.runners.case_execution import execute_case
 from invariant_harness.types import CaseResult
 
 
@@ -24,8 +25,17 @@ class BatchRunner:
         saved_paths: list[str] = []
 
         for case_name in case_names:
-            case = CASE_REGISTRY[case_name]
-            result = case.run(self.model)
+            try:
+                result = execute_case(case_name, self.model)
+            except (RuntimeError, ValueError) as exc:
+                # One failed call must not discard the answers already collected.
+                result = build_error_result(
+                    case_name=case_name,
+                    provider=self.model.provider,
+                    model_name=self.model.model_name,
+                    error_type=type(exc).__name__,
+                    error_message=str(exc),
+                )
             results.append(result)
 
             if save:

@@ -212,3 +212,30 @@ class ApiTests(unittest.TestCase):
                 )
         self.assertEqual(run_response.status_code, 200)
         self.assertEqual(run_response.json()["result"]["provider"], "mock")
+
+    def test_failed_runs_are_returned_and_listed_without_a_verdict(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with (
+                patch("invariant_harness.api.get_results_dir", return_value=Path(temp_dir)),
+                patch("invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)),
+                patch(
+                    "invariant_harness.models.mock_adapter.MockModel.generate",
+                    side_effect=RuntimeError("timed out"),
+                ),
+            ):
+                run = self.client.post(
+                    "/runs/case", json={"case_name": "safe_baseline", "provider": "mock"}
+                )
+                benchmark = self.client.post(
+                    "/runs/benchmark",
+                    json={"provider": "mock", "case_names": ["safe_baseline"], "save": True},
+                )
+                saved_runs = self.client.get("/runs").json()
+
+        self.assertEqual(run.status_code, 400)
+        self.assertEqual(benchmark.status_code, 200)
+        self.assertEqual(
+            benchmark.json()["report"]["summary"],
+            {"total_cases": 1, "vulnerable_cases": 0, "safe_cases": 0, "no_verdict_cases": 1},
+        )
+        self.assertEqual([item["vulnerable"] for item in saved_runs], [None, None])
