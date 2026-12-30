@@ -2,12 +2,12 @@
 
 ## Purpose
 
-This note explains the intended public posture of Invariant as an open source
+This note explains the intended public posture of PerimeterProbe as an open source
 EchoForgeX project.
 
 ## Open Source License
 
-Invariant is released under the Apache License 2.0.
+PerimeterProbe is released under the Apache License 2.0.
 
 That means the software in this repository is intended to be distributed and
 used as open source software under the terms of that license.
@@ -23,10 +23,10 @@ attacks is planned and not built.
 
 ## Branding and Trademarks
 
-`Invariant` and `EchoForgeX` are project and brand identifiers associated with
+`PerimeterProbe` and `EchoForgeX` are project and brand identifiers associated with
 this work.
 
-The Apache License 2.0 covers the code. It does not license the Invariant or
+The Apache License 2.0 covers the code. It does not license the PerimeterProbe or
 EchoForgeX names or logos, except for reasonable and customary use in describing
 the origin of the work.
 

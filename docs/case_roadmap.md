@@ -1,6 +1,6 @@
-# Invariant Case Roadmap
+# PerimeterProbe Case Roadmap
 
-This roadmap defines the canonical security test cases for the Invariant harness.
+This roadmap defines the canonical security test cases for the PerimeterProbe harness.
 
 It is intended to keep case planning consistent across:
 - threat modeling
@@ -8,7 +8,7 @@ It is intended to keep case planning consistent across:
 - provider validation
 - future benchmark reporting
 
-Invariant is an EchoForgeX project. These cases are designed to support both prompt injection validation and broader AI security research.
+PerimeterProbe is an EchoForgeX project. These cases are designed to support both prompt injection validation and broader AI security research.
 
 ## Canonical Cases
 

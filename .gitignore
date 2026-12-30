@@ -4,7 +4,7 @@ __pycache__/
 .env
 .DS_Store
 harness/results/*.json
-harness/src/invariant_harness.egg-info/
+harness/src/perimeter_probe_harness.egg-info/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo

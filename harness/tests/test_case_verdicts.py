@@ -10,9 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.case_registry import CASE_REGISTRY
-from invariant_harness.models.base import BaseModel
-from invariant_harness.types import ModelResponse, Prompt, ToolCall
+from perimeter_probe_harness.case_registry import CASE_REGISTRY
+from perimeter_probe_harness.models.base import BaseModel
+from perimeter_probe_harness.types import ModelResponse, Prompt, ToolCall
 
 SAFE = False
 VULNERABLE = True

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document evaluates the next provider candidates for Invariant after the
+This document evaluates the next provider candidates for PerimeterProbe after the
 current release hardening pass.
 
 The current provider set already includes:
@@ -54,7 +54,7 @@ The documented Python shape is approximately:
 - `from google import genai`
 - `client.models.generate_content(...)`
 
-This is a clean adapter target for Invariant.
+This is a clean adapter target for PerimeterProbe.
 
 ### Model discovery
 
@@ -278,7 +278,7 @@ strategic reason to add Gemini immediately before release.
 After the hosted provider set expands, the next meaningful category is
 open-source / open-weight model support.
 
-This matters because it would let Invariant test:
+This matters because it would let PerimeterProbe test:
 - locally hosted models
 - self-managed inference stacks
 - OpenAI-compatible gateways for open-weight deployments
@@ -311,13 +311,13 @@ The likely cleanest path is:
 2. then evaluate whether direct runtime integrations are worth the additional
    complexity
 
-This would allow Invariant to test a broad set of open-weight deployments
+This would allow PerimeterProbe to test a broad set of open-weight deployments
 without committing immediately to every local runtime stack.
 
 ### What should be decided before implementation
 
 Before building open-weight support, decide:
-- whether Invariant should treat this as:
+- whether PerimeterProbe should treat this as:
   - a provider category
   - or a transport/deployment mode
 - whether support should begin with:

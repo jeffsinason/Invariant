@@ -1,6 +1,6 @@
 # Live Testing Workflow
 
-This document describes how to run Invariant against live providers.
+This document describes how to run PerimeterProbe against live providers.
 
 ## Prerequisites
 

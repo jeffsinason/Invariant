@@ -1,8 +1,8 @@
-# Invariant UI Roadmap
+# PerimeterProbe UI Roadmap
 
 ## Purpose
 
-This document captures the planned UI evolution for future Invariant releases.
+This document captures the planned UI evolution for future PerimeterProbe releases.
 
 The goal is not just to add more screens. The goal is to make the harness:
 - easier to operate
@@ -292,7 +292,7 @@ Support both technical and non-technical reporting without losing evidence depth
 
 ### Outcome
 
-This release should help Invariant communicate value clearly to multiple audiences.
+This release should help PerimeterProbe communicate value clearly to multiple audiences.
 
 ---
 

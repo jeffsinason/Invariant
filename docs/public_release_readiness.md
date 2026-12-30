@@ -1,8 +1,8 @@
-# Invariant Public Release Readiness
+# PerimeterProbe Public Release Readiness
 
 ## Purpose
 
-This document defines what Invariant should be considered ready to deliver as a
+This document defines what PerimeterProbe should be considered ready to deliver as a
 public open source software release.
 
 It has two jobs:
@@ -11,12 +11,12 @@ It has two jobs:
 
 This is not a product vision document.
 
-It is a practical release document for deciding whether Invariant is ready to
+It is a practical release document for deciding whether PerimeterProbe is ready to
 be distributed publicly as an EchoForgeX-backed open source offering.
 
 ## Release Position
 
-Invariant should be released publicly first as:
+PerimeterProbe should be released publicly first as:
 
 - an **open source technical preview / alpha**
 - positioned as an **EchoForgeX project**
@@ -30,16 +30,16 @@ It should not be presented yet as:
 
 The public offer should be honest about what it is:
 
-**Invariant is a small, open source test harness for learning how prompt
+**PerimeterProbe is a small, open source test harness for learning how prompt
 injection works and trying it against AI models. It is an alpha. Today it only
 tests. Protection against those attacks is planned, but it is not built, so
-Invariant does not block attacks now.**
+PerimeterProbe does not block attacks now.**
 
 ## Deliverable Definition
 
 The public deliverable is ready when an outside technical user can:
 
-1. understand what Invariant is
+1. understand what PerimeterProbe is
 2. install and start it without private tribal knowledge
 3. run canonical cases against at least one provider
 4. run benchmarks and inspect artifacts in the UI
@@ -123,7 +123,7 @@ The public release needs a documentation set that covers:
 ### 8. EchoForgeX framing
 
 The project should visibly communicate:
-- that Invariant is an EchoForgeX project
+- that PerimeterProbe is an EchoForgeX project
 - that the release is a test harness and does not block attacks
 - that protection against attacks is planned and not built
 
@@ -160,7 +160,7 @@ The release must include:
 - a clear location for reporting security issues
 - guidance on whether to use public issues or a private disclosure channel
 
-This matters especially because Invariant is explicitly a security-related
+This matters especially because PerimeterProbe is explicitly a security-related
 project. Public release without a security reporting path would be weak.
 
 ### 4. Quickstart hardening build
@@ -238,7 +238,7 @@ Use this checklist before opening the project for broad public use.
 ### B. Positioning and messaging
 
 - [ ] tighten the top-level README for public readers
-- [ ] clearly state Invariant is an EchoForgeX project
+- [ ] clearly state PerimeterProbe is an EchoForgeX project
 - [ ] clearly state what the release is:
   - OSS harness
   - operator console
@@ -252,10 +252,10 @@ Use this checklist before opening the project for broad public use.
   system-level controls
 
 Current captured UI assets for public packaging:
-- [invariant-console-run-case.png](assets/invariant-console-run-case.png)
-- [invariant-console-run-benchmark.png](assets/invariant-console-run-benchmark.png)
-- [invariant-console-custom-test.png](assets/invariant-console-custom-test.png)
-- [invariant-console-artifacts.png](assets/invariant-console-artifacts.png)
+- [perimeter-probe-console-run-case.png](assets/perimeter-probe-console-run-case.png)
+- [perimeter-probe-console-run-benchmark.png](assets/perimeter-probe-console-run-benchmark.png)
+- [perimeter-probe-console-custom-test.png](assets/perimeter-probe-console-custom-test.png)
+- [perimeter-probe-console-artifacts.png](assets/perimeter-probe-console-artifacts.png)
 
 ### C. Installation and setup
 
@@ -377,7 +377,7 @@ The best first public channel is:
 Supported by:
 - an EchoForgeX page describing the project and linking to the repository
 
-This is the right first channel because Invariant is currently:
+This is the right first channel because PerimeterProbe is currently:
 - technical
 - open source
 - research and operator focused

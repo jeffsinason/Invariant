@@ -1,8 +1,8 @@
 import argparse
 
-from invariant_harness.models import DEFAULT_MODEL_NAMES, load_model
-from invariant_harness.result_store import save_error_result
-from invariant_harness.runners.simple_runner import SimpleRunner
+from perimeter_probe_harness.models import DEFAULT_MODEL_NAMES, load_model
+from perimeter_probe_harness.result_store import save_error_result
+from perimeter_probe_harness.runners.simple_runner import SimpleRunner
 
 
 def main() -> None:

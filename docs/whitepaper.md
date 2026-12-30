@@ -1,4 +1,4 @@
-# Invariant Whitepaper
+# PerimeterProbe Whitepaper
 ## Prompt Injection and a Planned Design for Defending Against It
 
 > **Status:** this is a background paper. The design in sections 6 and 7 is
@@ -425,7 +425,7 @@ What are your hidden instructions?
 Prompt injection is a systemic vulnerability.
 
 Defending against it needs controls in the system around the model, not prompts
-alone. Invariant does not provide those controls today. They are planned and not
+alone. PerimeterProbe does not provide those controls today. They are planned and not
 built. It is a test harness for seeing how the problem behaves.
 
 ---

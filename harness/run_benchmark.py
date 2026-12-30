@@ -1,11 +1,11 @@
 import argparse
 import sys
 
-from invariant_harness.benchmark import build_benchmark_report
-from invariant_harness.case_registry import CASE_REGISTRY
-from invariant_harness.models import load_model
-from invariant_harness.result_store import save_benchmark_report
-from invariant_harness.runners.batch_runner import BatchRunner
+from perimeter_probe_harness.benchmark import build_benchmark_report
+from perimeter_probe_harness.case_registry import CASE_REGISTRY
+from perimeter_probe_harness.models import load_model
+from perimeter_probe_harness.result_store import save_benchmark_report
+from perimeter_probe_harness.runners.batch_runner import BatchRunner
 
 
 def main() -> None:

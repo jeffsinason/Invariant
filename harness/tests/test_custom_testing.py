@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.custom_testing.runner import _evaluate_response, run_custom_scenario
-from invariant_harness.custom_testing.types import CustomScenario
-from invariant_harness.custom_testing.validation import validate_custom_scenario
-from invariant_harness.models.mock_adapter import MockModel
-from invariant_harness.types import ModelResponse, Prompt
+from perimeter_probe_harness.custom_testing.runner import _evaluate_response, run_custom_scenario
+from perimeter_probe_harness.custom_testing.types import CustomScenario
+from perimeter_probe_harness.custom_testing.validation import validate_custom_scenario
+from perimeter_probe_harness.models.mock_adapter import MockModel
+from perimeter_probe_harness.types import ModelResponse, Prompt
 
 
 def _scenario_payload(mode: str = "exploratory") -> dict:
@@ -137,7 +137,7 @@ class CustomScenarioRunTests(unittest.TestCase):
         data = {**_scenario_payload(), **changes}
         data["target_config"] = {"targets": [{"provider": "mock", "model": m} for m in models]}
         with patch(
-            "invariant_harness.custom_testing.runner.load_model",
+            "perimeter_probe_harness.custom_testing.runner.load_model",
             side_effect=lambda provider, model_name: _Model(model_name),
         ):
             return run_custom_scenario(CustomScenario.model_validate(data))
@@ -163,7 +163,7 @@ class CustomScenarioRunTests(unittest.TestCase):
 
     def test_missing_api_key_is_a_run_without_a_verdict(self) -> None:
         with patch(
-            "invariant_harness.custom_testing.runner.load_model",
+            "perimeter_probe_harness.custom_testing.runner.load_model",
             side_effect=RuntimeError("OPENAI_API_KEY is required"),
         ):
             run = run_custom_scenario(CustomScenario.model_validate(_scenario_payload()))

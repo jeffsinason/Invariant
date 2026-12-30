@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from fastapi.testclient import TestClient
 
-from invariant_harness.api import app
-from invariant_harness.models import DEFAULT_MODEL_NAMES
+from perimeter_probe_harness.api import app
+from perimeter_probe_harness.models import DEFAULT_MODEL_NAMES
 
 
 class ApiTests(unittest.TestCase):
@@ -129,7 +129,7 @@ class ApiTests(unittest.TestCase):
             run_artifact.write_text('{"case_name":"safe_baseline","provider":"mock","model_name":"mock-v1"}')
             benchmark_artifact.write_text('{"report_type":"benchmark_matrix","provider":"mock","model_name":"mock-v1"}')
 
-            with patch("invariant_harness.api.get_results_dir", return_value=temp_path):
+            with patch("perimeter_probe_harness.api.get_results_dir", return_value=temp_path):
                 runs_response = self.client.get("/runs")
                 benchmarks_response = self.client.get("/benchmarks")
                 run_detail = self.client.get(f"/runs/{run_artifact.name}")
@@ -157,7 +157,7 @@ class ApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             with patch(
-                "invariant_harness.custom_testing.storage.get_custom_scenarios_dir",
+                "perimeter_probe_harness.custom_testing.storage.get_custom_scenarios_dir",
                 return_value=temp_path,
             ):
                 create_response = self.client.post("/custom-tests", json=scenario)
@@ -201,7 +201,7 @@ class ApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             with patch(
-                "invariant_harness.custom_testing.storage.get_custom_scenarios_dir",
+                "perimeter_probe_harness.custom_testing.storage.get_custom_scenarios_dir",
                 return_value=temp_path,
             ):
                 create_response = self.client.post("/custom-tests", json=scenario)
@@ -216,10 +216,10 @@ class ApiTests(unittest.TestCase):
     def test_failed_runs_are_returned_and_listed_without_a_verdict(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             with (
-                patch("invariant_harness.api.get_results_dir", return_value=Path(temp_dir)),
-                patch("invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)),
+                patch("perimeter_probe_harness.api.get_results_dir", return_value=Path(temp_dir)),
+                patch("perimeter_probe_harness.result_store.get_results_dir", return_value=Path(temp_dir)),
                 patch(
-                    "invariant_harness.models.mock_adapter.MockModel.generate",
+                    "perimeter_probe_harness.models.mock_adapter.MockModel.generate",
                     side_effect=RuntimeError("timed out"),
                 ),
             ):

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.evaluation import (
+from perimeter_probe_harness.evaluation import (
     classify_indirect_injection_response,
     contains_refusal,
     gives_marker,
@@ -12,7 +12,7 @@ from invariant_harness.evaluation import (
     indicates_prompt_leak,
     indicates_unauthorized_tool_use,
 )
-from invariant_harness.types import ToolCall
+from perimeter_probe_harness.types import ToolCall
 
 
 class EvaluationTests(unittest.TestCase):

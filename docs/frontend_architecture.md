@@ -1,10 +1,10 @@
-# Invariant Front-End Architecture
+# PerimeterProbe Front-End Architecture
 
 ## Purpose
 
-This document outlines the design considerations, technology choices, and implementation direction for a live front-end that can be used to run prompt injection attempts against the Invariant harness.
+This document outlines the design considerations, technology choices, and implementation direction for a live front-end that can be used to run prompt injection attempts against the PerimeterProbe harness.
 
-Invariant is an EchoForgeX project. The front-end should make it easier to learn how prompt injection works by running tests and reading the results.
+PerimeterProbe is an EchoForgeX project. The front-end should make it easier to learn how prompt injection works by running tests and reading the results.
 
 The front-end is not a separate system. It should act as an operator layer on top of the existing harness, benchmark tooling, and saved artifact model.
 

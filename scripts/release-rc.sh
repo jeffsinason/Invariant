@@ -20,7 +20,7 @@ with open('pyproject.toml', 'rb') as f:
     print(tomllib.load(f)['project']['version'])
 ")
 RC_VERSION="${CURRENT}rc${RC}"
-TEST_NAME="invariant-harness-jeffsinason"
+TEST_NAME="perimeter-probe-harness-jeffsinason"
 
 echo "Releasing ${TEST_NAME} ${RC_VERSION} to TestPyPI..."
 
@@ -29,7 +29,7 @@ trap 'mv pyproject.toml.bak pyproject.toml' EXIT
 
 sed -i.tmp \
   -e "s/version = \"${CURRENT}\"/version = \"${RC_VERSION}\"/" \
-  -e "s/^name = \"invariant-harness\"/name = \"${TEST_NAME}\"/" \
+  -e "s/^name = \"perimeter-probe-harness\"/name = \"${TEST_NAME}\"/" \
   pyproject.toml
 rm -f pyproject.toml.tmp
 

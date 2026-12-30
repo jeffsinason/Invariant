@@ -1,10 +1,12 @@
-# Invariant
+# PerimeterProbe
 
 A small, open source test harness for learning how prompt injection works and
 trying it against AI models. It is an alpha.
 
 Today it only tests. Protection against those attacks is planned, but it is not
-built, so Invariant does not block attacks now. See the [Roadmap](#roadmap).
+built, so PerimeterProbe does not block attacks now. See the [Roadmap](#roadmap).
+
+PerimeterProbe was formerly Invariant.
 
 **Latest release:** `0.1.0-alpha` (April 2026). The code on `main` is newer. Its
 changes are listed under "Unreleased" in the [changelog](CHANGELOG.md).
@@ -74,7 +76,7 @@ applications against those attacks. Only the testing part exists today.
 The planned protection would be controls around the model, such as checking
 whether a tool call is allowed before it runs, rather than better prompts alone.
 Building it has not started, the design may change, and there is no date or
-promise of a release. Do not rely on Invariant to protect an application.
+promise of a release. Do not rely on PerimeterProbe to protect an application.
 
 The plan is described in the [phased build plan](docs/phased_build_plan.md).
 
@@ -92,7 +94,7 @@ See:
 
 ## Open Source and Branding
 
-Invariant is an EchoForgeX project released as open source software.
+PerimeterProbe is an EchoForgeX project released as open source software.
 
 This repository contains the test harness and its browser console. It does not
 contain an attack prevention product.
@@ -145,19 +147,19 @@ For release boundaries and support expectations, see:
 
 Run case workflow:
 
-![Invariant Run Case](docs/assets/invariant-console-run-case.png)
+![PerimeterProbe Run Case](docs/assets/perimeter-probe-console-run-case.png)
 
 Run benchmark workflow:
 
-![Invariant Run Benchmark](docs/assets/invariant-console-run-benchmark.png)
+![PerimeterProbe Run Benchmark](docs/assets/perimeter-probe-console-run-benchmark.png)
 
 Custom injection testing workflow:
 
-![Invariant Custom Test](docs/assets/invariant-console-custom-test.png)
+![PerimeterProbe Custom Test](docs/assets/perimeter-probe-console-custom-test.png)
 
 Artifact comparison workflow:
 
-![Invariant Artifacts](docs/assets/invariant-console-artifacts.png)
+![PerimeterProbe Artifacts](docs/assets/perimeter-probe-console-artifacts.png)
 
 ---
 
@@ -233,7 +235,7 @@ The API currently exposes:
 
 The Phase 2 front-end lives in [frontend](frontend) and uses:
 - React + TypeScript + Vite
-- the FastAPI backend in [api.py](harness/src/invariant_harness/api.py)
+- the FastAPI backend in [api.py](harness/src/perimeter_probe_harness/api.py)
 
 Start the full local Phase 2 stack in two terminals:
 
@@ -254,7 +256,7 @@ Current front-end workflows:
 - review operator summaries first, then expand into technical metadata and raw payloads when needed
 
 Current front-end layout:
-- `Invariant Operator Console` header
+- `PerimeterProbe Operator Console` header
 - `Run Case` tab:
   - run controls
   - `Current Run Case`

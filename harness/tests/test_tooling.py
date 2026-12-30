@@ -4,8 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.tooling import build_tool_prompt
-from invariant_harness.types import ToolSpec
+from perimeter_probe_harness.tooling import build_tool_prompt
+from perimeter_probe_harness.types import ToolSpec
 
 
 class ToolPromptTests(unittest.TestCase):

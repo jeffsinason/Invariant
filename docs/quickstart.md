@@ -1,8 +1,8 @@
-# Invariant Quickstart
+# PerimeterProbe Quickstart
 
 ## Purpose
 
-This guide is the shortest path from cloning the repository to running Invariant
+This guide is the shortest path from cloning the repository to running PerimeterProbe
 successfully for the first time.
 
 The goal is simple:
@@ -19,11 +19,11 @@ without needing internal project context.
 
 ## What You Are Starting
 
-Invariant currently ships as:
+PerimeterProbe currently ships as:
 - a Python backend harness and API
 - a React/Vite operator console
 
-The main UI is the **Invariant Operator Console**.
+The main UI is the **PerimeterProbe Operator Console**.
 
 ## Prerequisites
 
@@ -236,7 +236,7 @@ Check:
 Providers retire models. If a run reports that a model is not available, choose
 one of the models named in the message, or clear `MODEL_NAME` in `harness/.env`
 to use the default. The defaults are in
-[`catalog.py`](../harness/src/invariant_harness/models/catalog.py).
+[`catalog.py`](../harness/src/perimeter_probe_harness/models/catalog.py).
 
 ### A model list looks incomplete
 

@@ -1,6 +1,6 @@
-# Invariant Implementation Checklist
+# PerimeterProbe Implementation Checklist
 
-This checklist tracks the next development steps for the Invariant harness and case roadmap.
+This checklist tracks the next development steps for the PerimeterProbe harness and case roadmap.
 
 ## Provider Support
 

@@ -1,11 +1,11 @@
-# Contributing to Invariant
+# Contributing to PerimeterProbe
 
 ## Purpose
 
-This document explains how to contribute to Invariant as an open source
+This document explains how to contribute to PerimeterProbe as an open source
 EchoForgeX project.
 
-Invariant is a technical security tool. Contributions should improve:
+PerimeterProbe is a technical security tool. Contributions should improve:
 - correctness
 - clarity
 - usability
@@ -110,7 +110,7 @@ Include screenshots for UI changes when helpful.
 
 ## Canonical Benchmarks vs Custom Tests
 
-Invariant distinguishes between:
+PerimeterProbe distinguishes between:
 - canonical benchmark cases
 - user-authored custom tests
 

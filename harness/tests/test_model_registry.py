@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.models import DEFAULT_MODEL_NAMES, list_supported_models
+from perimeter_probe_harness.models import DEFAULT_MODEL_NAMES, list_supported_models
 
 
 class ModelRegistryTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class ModelRegistryTests(unittest.TestCase):
 
     def test_list_supported_models_merges_live_discovery(self) -> None:
         with patch(
-            "invariant_harness.models._discover_live_models",
+            "perimeter_probe_harness.models._discover_live_models",
             return_value=[
                 {
                     "provider": "openai",
@@ -35,7 +35,7 @@ class ModelRegistryTests(unittest.TestCase):
         self.assertIn(DEFAULT_MODEL_NAMES["openai"], model_ids)
 
     def test_list_supported_models_falls_back_when_live_discovery_fails(self) -> None:
-        with patch("invariant_harness.models._discover_live_models", side_effect=RuntimeError("boom")):
+        with patch("perimeter_probe_harness.models._discover_live_models", side_effect=RuntimeError("boom")):
             models = list_supported_models(provider="anthropic", include_live=True)
 
         model_ids = {item["id"] for item in models}

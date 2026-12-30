@@ -3,7 +3,7 @@
 ## Purpose
 
 This document sets expectations for users of the public open source release of
-Invariant.
+PerimeterProbe.
 
 It covers:
 - current release limitations
@@ -12,7 +12,7 @@ It covers:
 
 ## Release Maturity
 
-Invariant should currently be treated as:
+PerimeterProbe should currently be treated as:
 
 - an alpha / technical preview
 - an open source research and operator tool
@@ -155,7 +155,7 @@ Users should expect:
 
 ### 6. It does not block attacks
 
-Invariant sends test prompts to a model, saves the answers and marks them with
+PerimeterProbe sends test prompts to a model, saves the answers and marks them with
 text rules. It does not filter input, check output or stop tool calls in your
 application. Running it does not make an application safer by itself.
 

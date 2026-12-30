@@ -57,10 +57,10 @@ Recommended phases:
 - file naming conventions
 
 ### Files likely needed
-- `harness/src/invariant_harness/custom_testing/types.py`
-- `harness/src/invariant_harness/custom_testing/storage.py`
-- `harness/src/invariant_harness/custom_testing/validation.py`
-- `harness/src/invariant_harness/custom_testing/__init__.py`
+- `harness/src/perimeter_probe_harness/custom_testing/types.py`
+- `harness/src/perimeter_probe_harness/custom_testing/storage.py`
+- `harness/src/perimeter_probe_harness/custom_testing/validation.py`
+- `harness/src/perimeter_probe_harness/custom_testing/__init__.py`
 
 ### Exit Criteria
 - scenario definitions can be loaded, validated, normalized, and saved
@@ -310,9 +310,9 @@ Not in v1:
 
 ### Files Likely Needed
 
-- `harness/src/invariant_harness/custom_testing/evaluators.py`
-- `harness/src/invariant_harness/custom_testing/evaluator_dsl.py`
-- `harness/src/invariant_harness/custom_testing/evaluator_context.py`
+- `harness/src/perimeter_probe_harness/custom_testing/evaluators.py`
+- `harness/src/perimeter_probe_harness/custom_testing/evaluator_dsl.py`
+- `harness/src/perimeter_probe_harness/custom_testing/evaluator_context.py`
 
 ### Exit Criteria
 - all three evaluator modes are supported

@@ -1,23 +1,23 @@
-# Invariant Phased Build Plan
+# PerimeterProbe Phased Build Plan
 
-> **Status:** this is a planning document. Invariant today is a small alpha test
+> **Status:** this is a planning document. PerimeterProbe today is a small alpha test
 > harness. It does not block attacks. Phases 3 and 4 are planned and not built.
 > There are no dates for them, and this document does not promise them.
 
 ## Purpose
 
-This document connects the major development threads of Invariant into a single phased plan:
+This document connects the major development threads of PerimeterProbe into a single phased plan:
 
 1. harness and benchmark suite
 2. live front-end
 3. injection defenses (planned, not built)
 4. system-level AI security architecture (planned, not built)
 
-Invariant is an EchoForgeX project. This plan covers the harness and console that exist, and two later phases that are planned and not built.
+PerimeterProbe is an EchoForgeX project. This plan covers the harness and console that exist, and two later phases that are planned and not built.
 
 ## Guiding Principle
 
-Invariant should evolve in a way that preserves continuity between:
+PerimeterProbe should evolve in a way that preserves continuity between:
 - research
 - testing
 - operator workflows
@@ -155,7 +155,7 @@ Instead, they should enforce:
 ### Why Phase 3 Matters
 
 Testing shows failures but does not stop them. Stopping them needs separate
-controls. They are planned for this phase, and Invariant does not have them today.
+controls. They are planned for this phase, and PerimeterProbe does not have them today.
 
 ## Phase 4 — System-Level AI Security Architecture (Planned, Not Built)
 

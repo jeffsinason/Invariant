@@ -1,14 +1,14 @@
 # Additional AI Architecture
 
-> **Status:** this is a planning document. Invariant today is a small alpha test
+> **Status:** this is a planning document. PerimeterProbe today is a small alpha test
 > harness. It does not block attacks. The defenses described below are planned and
 > not built. There is no date for them, and this document does not promise them.
 
 ## Purpose
 
-This document explains how additional AI systems and models could be added to Invariant, and what the planned defensive layer could look like.
+This document explains how additional AI systems and models could be added to PerimeterProbe, and what the planned defensive layer could look like.
 
-Invariant is an EchoForgeX project. Today it only tests model behavior. Protection against the attacks it tests is planned and not built.
+PerimeterProbe is an EchoForgeX project. Today it only tests model behavior. Protection against the attacks it tests is planned and not built.
 
 ## Why This Matters
 
@@ -24,7 +24,7 @@ If they are not kept distinct, it becomes difficult to answer basic questions su
 - which model is making a security decision
 - which model is merely part of the protected application
 
-## Three Ways Additional AI Fits Into Invariant
+## Three Ways Additional AI Fits Into PerimeterProbe
 
 ### 1. Additional Target Providers
 
@@ -72,7 +72,7 @@ A later version could test these systems as composed architectures rather than o
 
 ### 3. AI Used in the Security Control Plane
 
-In this mode, additional AI would be part of the planned defensive layer. Invariant has no such layer today.
+In this mode, additional AI would be part of the planned defensive layer. PerimeterProbe has no such layer today.
 
 Examples:
 - risk classification models
@@ -198,7 +198,7 @@ This will make the front-end useful not only for running single attacks, but als
 
 ## Summary
 
-Additional AI can be incorporated into Invariant in three ways:
+Additional AI can be incorporated into PerimeterProbe in three ways:
 
 1. as more providers under test
 2. as AI components within the system being protected

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the product and design direction for custom injection testing in Invariant before implementation begins.
+This document defines the product and design direction for custom injection testing in PerimeterProbe before implementation begins.
 
 The intent is to make custom injection testing a first-class capability of the platform, not a minor extension of canonical case execution. It should become one of the primary reasons to use the harness:
 - fast exploratory attack testing

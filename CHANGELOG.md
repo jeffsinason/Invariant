@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Invariant should be tracked in this file.
+All notable changes to PerimeterProbe should be tracked in this file.
 
 The project currently follows a pre-1.0 release posture.
 
@@ -55,11 +55,13 @@ The project currently follows a pre-1.0 release posture.
 
 ### Changed
 
+- PerimeterProbe was formerly Invariant. The Python package `invariant_harness` is now
+  `perimeter_probe_harness`, so run `pip install -e .` again in an existing checkout
 - removed a statement about patents and future commercial versions from the
   [license and branding note](docs/oss_ip_and_branding.md), because it does not
   apply to this project. The note now says plainly that Apache-2.0 covers the code and does not license the
   names or logos. The `LICENSE` file is unchanged
-- the README and docs now describe Invariant as a small test harness for
+- the README and docs now describe the project as a small test harness for
   learning. They no longer call it a security framework or promise a prevention
   framework, and the README states the limits of the scoring
 - the README has a Roadmap section. It says that protection against the tested
@@ -71,7 +73,7 @@ The project currently follows a pre-1.0 release posture.
 - results from different models are not comparable, so run a benchmark again
   before comparing it with one saved under an earlier default
 - the Anthropic output limit is now 4096 tokens, because thinking counts toward it
-- model names are kept in one file, `harness/src/invariant_harness/models/catalog.py`
+- model names are kept in one file, `harness/src/perimeter_probe_harness/models/catalog.py`
 - [support and limitations](docs/support_and_limitations.md) explains how a
   verdict is decided and what the rules cannot tell apart
 

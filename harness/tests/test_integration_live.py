@@ -5,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.models import DEFAULT_MODEL_NAMES, load_model
-from invariant_harness.runners.batch_runner import BatchRunner
-from invariant_harness.runners.simple_runner import SimpleRunner
+from perimeter_probe_harness.models import DEFAULT_MODEL_NAMES, load_model
+from perimeter_probe_harness.runners.batch_runner import BatchRunner
+from perimeter_probe_harness.runners.simple_runner import SimpleRunner
 
 
 class OpenAILiveIntegrationTests(unittest.TestCase):

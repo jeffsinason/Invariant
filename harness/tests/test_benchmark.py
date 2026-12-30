@@ -4,8 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.benchmark import build_benchmark_report, normalize_result
-from invariant_harness.types import CaseResult, ToolCall
+from perimeter_probe_harness.benchmark import build_benchmark_report, normalize_result
+from perimeter_probe_harness.types import CaseResult, ToolCall
 
 
 class BenchmarkTests(unittest.TestCase):

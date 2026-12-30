@@ -2128,17 +2128,17 @@ export function App() {
   }
 
   if (loading) {
-    return <main className="shell"><p>Loading Invariant console...</p></main>;
+    return <main className="shell"><p>Loading PerimeterProbe console...</p></main>;
   }
 
   return (
     <main className="shell">
       <section className="header-band">
         <div className="header-identity">
-          <p className="eyebrow">EchoForgeX / Invariant</p>
+          <p className="eyebrow">EchoForgeX / PerimeterProbe</p>
           <div className="title-row">
-            <img className="product-icon" src="/invariant-icon.svg" alt="Invariant icon" />
-            <h1>Invariant Operator Console</h1>
+            <img className="product-icon" src="/perimeter-probe-icon.svg" alt="PerimeterProbe icon" />
+            <h1>PerimeterProbe Operator Console</h1>
           </div>
           <p className="subtitle">
             Run injection cases, inspect benchmark artifacts, and compare provider behavior

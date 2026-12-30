@@ -1,8 +1,8 @@
-# Invariant Public Technical Preview Assessment
+# PerimeterProbe Public Technical Preview Assessment
 
 ## Purpose
 
-This document assesses whether Invariant is ready to ship as a **public
+This document assesses whether PerimeterProbe is ready to ship as a **public
 technical preview / alpha**.
 
 It is based on the release criteria defined in:
@@ -46,7 +46,7 @@ technical preview where an outside technical user can:
 
 Current assessment:
 
-### 1. Understand what Invariant is
+### 1. Understand what PerimeterProbe is
 
 **Status: met**
 
@@ -122,7 +122,7 @@ Evidence:
 **Status: met**
 
 Evidence:
-- README and docs consistently frame Invariant as an EchoForgeX project
+- README and docs consistently frame PerimeterProbe as an EchoForgeX project
 - README and docs state that the release does not block attacks, and that
   protection is planned and not built
 
@@ -209,7 +209,7 @@ advisories can appear at any time, so run it again before each release.
 
 ### 3. Alpha expectation risk
 
-Some users may think that Invariant blocks attacks. Today it only tests for them.
+Some users may think that PerimeterProbe blocks attacks. Today it only tests for them.
 Protection is planned and not built.
 
 This is a messaging risk and should be managed in the release announcement.
@@ -256,7 +256,7 @@ The best release path remains:
 
 If the question is:
 
-**“Is Invariant ready to be publicly distributed as an EchoForgeX-backed open
+**“Is PerimeterProbe ready to be publicly distributed as an EchoForgeX-backed open
 source technical preview?”**
 
 The answer is:

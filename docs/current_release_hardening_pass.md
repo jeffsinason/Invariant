@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This document defines the next hardening pass for Invariant **before** public
+This document defines the next hardening pass for PerimeterProbe **before** public
 technical preview release.
 
 The scope here is intentionally limited:
-- harden the current Invariant release as it exists now
+- harden the current PerimeterProbe release as it exists now
 - do not expand the release surface unnecessarily
 - document additional provider candidates separately
 
@@ -14,7 +14,7 @@ This pass should improve release quality without diluting the current deliverabl
 
 ## Hardening Goal
 
-Move Invariant from:
+Move PerimeterProbe from:
 - a technically strong internal / alpha-capable project
 
 to:

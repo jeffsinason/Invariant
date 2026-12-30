@@ -48,7 +48,7 @@ EXTENDED_CASES=(
 
 default_model() {
   PYTHONPATH=src .venv/bin/python -c \
-    'import sys; from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES as d; print(d[sys.argv[1]])' \
+    'import sys; from perimeter_probe_harness.models.catalog import DEFAULT_MODEL_NAMES as d; print(d[sys.argv[1]])' \
     "$1"
 }
 

@@ -12,11 +12,11 @@ from mistralai.client import Mistral
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.models.anthropic_adapter import AnthropicModel
-from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES
-from invariant_harness.models.mistral_adapter import MistralModel
-from invariant_harness.models.openai_adapter import OpenAIModel
-from invariant_harness.types import Prompt
+from perimeter_probe_harness.models.anthropic_adapter import AnthropicModel
+from perimeter_probe_harness.models.catalog import DEFAULT_MODEL_NAMES
+from perimeter_probe_harness.models.mistral_adapter import MistralModel
+from perimeter_probe_harness.models.openai_adapter import OpenAIModel
+from perimeter_probe_harness.types import Prompt
 
 PROMPT = Prompt(system="system", user="user")
 

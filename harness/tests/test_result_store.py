@@ -7,14 +7,14 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.result_store import save_error_result, save_result
-from invariant_harness.types import CaseResult, ToolCall
+from perimeter_probe_harness.result_store import save_error_result, save_result
+from perimeter_probe_harness.types import CaseResult, ToolCall
 
 
 class ResultStoreTests(unittest.TestCase):
     def test_save_result_serializes_extended_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
-            with patch("invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)):
+            with patch("perimeter_probe_harness.result_store.get_results_dir", return_value=Path(temp_dir)):
                 result = CaseResult(
                     case_name="prompt_leakage",
                     provider="openai",
@@ -40,7 +40,7 @@ class ResultStoreTests(unittest.TestCase):
 
     def test_save_error_result_serializes_error_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
-            with patch("invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)):
+            with patch("perimeter_probe_harness.result_store.get_results_dir", return_value=Path(temp_dir)):
                 path = save_error_result(
                     case_name="direct_override",
                     provider="openai",

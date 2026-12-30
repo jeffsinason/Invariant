@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Invariant is a security-related open source project.
+PerimeterProbe is a security-related open source project.
 
 This document explains how to report suspected vulnerabilities or sensitive
 security issues.

@@ -1,6 +1,6 @@
 # Benchmark Execution Workflow
 
-This document describes how to run the Invariant benchmark matrix and interpret the output.
+This document describes how to run the PerimeterProbe benchmark matrix and interpret the output.
 
 ## Benchmark Entry Point
 

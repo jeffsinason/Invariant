@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import run_benchmark
-from invariant_harness.models.mock_adapter import MockModel
+from perimeter_probe_harness.models.mock_adapter import MockModel
 
 
 class BenchmarkCommandTests(unittest.TestCase):

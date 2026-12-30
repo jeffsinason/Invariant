@@ -3,4 +3,4 @@ __pycache__/
 *.pyc
 .env
 results/*.json
-src/invariant_harness.egg-info/
+src/perimeter_probe_harness.egg-info/

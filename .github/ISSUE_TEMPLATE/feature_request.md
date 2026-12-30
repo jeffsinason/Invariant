@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement to Invariant
+about: Suggest an improvement to PerimeterProbe
 title: "[Feature] "
 labels: enhancement
 assignees: ""
@@ -16,7 +16,7 @@ What problem does this solve?
 
 ## Proposed Change
 
-What should Invariant do differently?
+What should PerimeterProbe do differently?
 
 ## Area
 

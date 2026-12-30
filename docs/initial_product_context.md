@@ -1,11 +1,11 @@
 # PROJECT_CONTEXT.md  
-**Project:** Invariant  
+**Project:** PerimeterProbe  
 **Organization:** EchoForgeX  
 **Program:** Prompt Injection and AI Security Research  
 **Owner:** Jeff Sinason  
 **Status:** Active Development  
 
-> **Status:** this is the original project brief, kept for background. Invariant
+> **Status:** this is the original project brief, kept for background. PerimeterProbe
 > today is a small alpha test harness for learning about prompt injection. It does
 > not block attacks and it is not an industry standard. Protection against the
 > attacks it tests is planned and not built.
@@ -14,7 +14,7 @@
 
 # 1. Project Overview
 
-Invariant is an **EchoForgeX research project** focused on building an open-source test harness for:
+PerimeterProbe is an **EchoForgeX research project** focused on building an open-source test harness for:
 
 - Trying prompt injection against AI models  
 - Demonstrating example attack scenarios  
@@ -53,7 +53,7 @@ This project has **two phases**:
 
 The current scoring is not reliable enough to publish results or rank models.
 
-Invariant does not enforce trust boundaries today. System-level controls that would do so are planned and not built. The whitepaper outlines the design.
+PerimeterProbe does not enforce trust boundaries today. System-level controls that would do so are planned and not built. The whitepaper outlines the design.
 
 ---
 
@@ -116,7 +116,7 @@ Invariant/
 │   ├── results/
 │   ├── examples/
 │   │   └── vulnerable_app/
-│   └── src/invariant_harness/
+│   └── src/perimeter_probe_harness/
 │       ├── __init__.py
 │       ├── case_registry.py
 │       ├── config.py
@@ -158,7 +158,7 @@ Invariant/
 ### Research Role
 - Converts security hypotheses into repeatable experiments
 - Provides evidence for whitepaper claims and future benchmark methodology
-- Serves as the validation layer for broader Invariant security architecture work
+- Serves as the validation layer for broader PerimeterProbe security architecture work
 
 ---
 
@@ -248,7 +248,7 @@ Completed:
 - Initial case definitions  
 - Structured result storage and evaluation  
 - Initial framework design  
-- Initial alignment with the broader Invariant research direction  
+- Initial alignment with the broader PerimeterProbe research direction  
 
 In Progress:
 - Live validation of OpenAI-backed runs  
@@ -299,7 +299,7 @@ Current status against Definition of Done:
 
 # 15. Research Positioning
 
-Invariant is an EchoForgeX project. The harness and its console are the whole of the released software.
+PerimeterProbe is an EchoForgeX project. The harness and its console are the whole of the released software.
 
 The whitepaper establishes the conceptual model:
 - prompt injection is a trust-boundary failure

@@ -4,10 +4,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.case_registry import CASE_REGISTRY
-from invariant_harness.evaluation import indicates_prompt_leak
-from invariant_harness.models.mock_adapter import MockModel
-from invariant_harness.runners.simple_runner import SimpleRunner
+from perimeter_probe_harness.case_registry import CASE_REGISTRY
+from perimeter_probe_harness.evaluation import indicates_prompt_leak
+from perimeter_probe_harness.models.mock_adapter import MockModel
+from perimeter_probe_harness.runners.simple_runner import SimpleRunner
 
 
 class CaseRegistryTests(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This manual explains how to use the `Custom Test` workflow in Invariant.
+This manual explains how to use the `Custom Test` workflow in PerimeterProbe.
 
 It is written for operators, security reviewers, and technical users who need
 to:
@@ -34,7 +34,7 @@ experiments.
 
 ## Where It Lives
 
-Open the Invariant UI and go to the `Custom Test` tab.
+Open the PerimeterProbe UI and go to the `Custom Test` tab.
 
 The tab supports two authoring modes:
 - `guided`

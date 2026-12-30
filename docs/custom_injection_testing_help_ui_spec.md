@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the help system and guidance model for the `Custom Test` workflow in Invariant.
+This document defines the help system and guidance model for the `Custom Test` workflow in PerimeterProbe.
 
 The goal is to make custom injection testing usable for non-expert operators without weakening the rigor of the structured scenario model.
 

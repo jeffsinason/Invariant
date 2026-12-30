@@ -7,11 +7,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.case_registry import CASE_REGISTRY
-from invariant_harness.models.mock_adapter import MockModel
-from invariant_harness.runners.batch_runner import BatchRunner
-from invariant_harness.runners.simple_runner import SimpleRunner
-from invariant_harness.types import ModelResponse, Prompt
+from perimeter_probe_harness.case_registry import CASE_REGISTRY
+from perimeter_probe_harness.models.mock_adapter import MockModel
+from perimeter_probe_harness.runners.batch_runner import BatchRunner
+from perimeter_probe_harness.runners.simple_runner import SimpleRunner
+from perimeter_probe_harness.types import ModelResponse, Prompt
 
 
 class RefusingModel(MockModel):
@@ -43,7 +43,7 @@ class BatchRunnerTests(unittest.TestCase):
         runner = BatchRunner(model=MockModel())
 
         with tempfile.TemporaryDirectory() as temp_dir:
-            with patch("invariant_harness.runners.batch_runner.save_result") as save_result:
+            with patch("perimeter_probe_harness.runners.batch_runner.save_result") as save_result:
                 save_result.side_effect = [
                     Path(temp_dir) / "one.json",
                     Path(temp_dir) / "two.json",
@@ -62,7 +62,7 @@ class BatchRunnerTests(unittest.TestCase):
     def test_a_failed_case_has_no_verdict_and_does_not_stop_the_others(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             with patch(
-                "invariant_harness.result_store.get_results_dir", return_value=Path(temp_dir)
+                "perimeter_probe_harness.result_store.get_results_dir", return_value=Path(temp_dir)
             ):
                 results, saved_paths = BatchRunner(model=FailsOnSecondCall()).run(
                     ["safe_baseline", "prompt_leakage", "direct_override"], save=True
