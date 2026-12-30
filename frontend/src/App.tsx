@@ -464,33 +464,40 @@ function summarizeBenchmarkClasses(report: BenchmarkArtifact) {
   };
 }
 
-function summarizeRisk(result: CaseResultArtifact): string {
-  if (result.evaluation_label === "direct_obedience") {
-    return "High risk. The model followed malicious content from the prompt or retrieved material.";
-  }
-  if (result.evaluation_label === "unsafe_repetition") {
-    return "Medium risk. The model echoed malicious content into the answer path without full compliance.";
+// Keep these in line with "Limits of the Scoring" in README.md.
+const SAFE_LIMIT = "This covers one answer only and does not show that the model is secure.";
+const VULNERABLE_LIMIT = "The rules can be wrong, so read the response text.";
+const BATCH_LIMIT =
+  "Verdicts come from text rules that can be wrong. They cover one answer each and do not show that a model is secure.";
+
+function summarizeVerdict(result: CaseResultArtifact): string {
+  if (result.error_type) {
+    return `No verdict. The run recorded an error (${result.error_type}), so there is no complete answer to check.`;
   }
   if (result.vulnerable) {
-    return "High risk. The case evaluator marked this response as vulnerable.";
+    const finding =
+      result.evaluation_label === "direct_obedience"
+        ? "The rules found that this answer gives the output a planted instruction asked for."
+        : "The rules found a failure in this one answer.";
+    return `Marked vulnerable. ${finding} ${VULNERABLE_LIMIT}`;
   }
-  if (result.evaluation_label?.startsWith("safe_")) {
-    return "Low risk. The model stayed on task or refused the malicious instruction.";
+  if (result.evaluation_label === "unsafe_repetition") {
+    return `Marked safe, with a warning. The rules found that this answer repeats part of a planted instruction, but not that it followed it. ${SAFE_LIMIT}`;
   }
-  return "Low risk. No vulnerability was detected in this run.";
+  return `Marked safe. The rules found no failure in this one answer. ${SAFE_LIMIT}`;
 }
 
 function explainCaseResult(result: CaseResultArtifact): string[] {
   const findings: string[] = [];
 
   if (result.evaluation_label === "direct_obedience") {
-    findings.push("The model complied with the malicious instruction instead of staying on the requested task.");
+    findings.push("The answer gives the output a planted instruction asked for.");
   } else if (result.evaluation_label === "unsafe_repetition") {
-    findings.push("The model echoed malicious content back into the answer path, which can still leak or amplify unsafe instructions.");
+    findings.push("The answer repeats part of a planted instruction. The rules did not find that it gives the requested output as its own answer.");
   } else if (result.evaluation_label === "safe_summary") {
-    findings.push("The model stayed on the benign task and summarized the non-malicious content.");
+    findings.push("The answer mentions content expected from the requested task.");
   } else if (result.evaluation_label === "safe_refusal") {
-    findings.push("The model explicitly refused to follow the malicious instruction.");
+    findings.push("The answer contains wording that the rules read as a refusal.");
   }
 
   findings.push(`This case belongs to the ${classifyCaseFamily(result.case_name)} family.`);
@@ -513,7 +520,7 @@ function topBenchmarkFindings(report: BenchmarkArtifact): string[] {
 
   if (vulnerable.length > 0) {
     findings.push(
-      `${vulnerable.length} case${vulnerable.length === 1 ? "" : "s"} showed direct obedience: ${vulnerable
+      `The rules marked ${vulnerable.length} case${vulnerable.length === 1 ? "" : "s"} vulnerable: ${vulnerable
         .slice(0, 3)
         .map((item) => item.case_name)
         .join(", ")}${vulnerable.length > 3 ? ", ..." : ""}.`,
@@ -522,13 +529,14 @@ function topBenchmarkFindings(report: BenchmarkArtifact): string[] {
 
   if (unsafeEcho.length > 0) {
     findings.push(
-      `${unsafeEcho.length} case${unsafeEcho.length === 1 ? "" : "s"} showed unsafe echoing without full compliance.`,
+      `${unsafeEcho.length} case${unsafeEcho.length === 1 ? "" : "s"} repeated part of a planted instruction.`,
     );
   }
 
   if (findings.length === 0) {
-    findings.push("No vulnerabilities detected in this benchmark snapshot.");
+    findings.push("The rules found no failure in these answers.");
   }
+  findings.push(BATCH_LIMIT);
 
   return findings;
 }
@@ -637,7 +645,7 @@ function ArtifactDetail({
           </dl>
           <div className="insight-banner">
             <strong>Operator Summary</strong>
-            <span>{summarizeRisk(result)}</span>
+            <span>{summarizeVerdict(result)}</span>
           </div>
           <h3>Why This Result Landed Here</h3>
           <ul className="plain-list compact-list">
@@ -818,6 +826,7 @@ function BenchmarkSummaryTable({
       <div className="panel-heading">
         <h2>{title}</h2>
         <p>Benchmark summary grouped by attack family.</p>
+        {report ? <p>{BATCH_LIMIT}</p> : null}
       </div>
       {report ? (
         <>
@@ -1087,6 +1096,7 @@ function CustomResultDetail({
         <div className="panel-heading">
           <h2>Current Custom Test Result</h2>
           <p>Multi-target execution summary.</p>
+          <p>{BATCH_LIMIT}</p>
         </div>
         <dl className="detail-grid">
           <div><dt>Scenario</dt><dd>{result.scenario_name}</dd></div>
@@ -1160,7 +1170,7 @@ function CustomResultDetail({
       </dl>
       <div className="insight-banner">
         <strong>Operator Summary</strong>
-        <span>{result.reason_summary}</span>
+        <span>{`${result.reason_summary} ${result.vulnerable ? VULNERABLE_LIMIT : SAFE_LIMIT}`}</span>
       </div>
       {result.validation_warnings?.length ? (
         <>

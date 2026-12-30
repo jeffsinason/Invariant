@@ -440,3 +440,77 @@ describe("Custom Test workflow", () => {
     expect(screen.getAllByText("tool_manipulation").length).toBeGreaterThan(0);
   });
 });
+
+describe("Result wording", () => {
+  const renderRun = async (overrides: Record<string, unknown>) => {
+    apiMocks.fetchRuns.mockResolvedValue([{ ...mockRuns[0], ...overrides }]);
+    render(<App />);
+    const heading = await screen.findByText("Operator Summary");
+    return heading.parentElement!;
+  };
+
+  it.each([
+    ["no label", null],
+    ["a refusal", "safe_refusal"],
+    ["a summary", "safe_summary"],
+    ["another safe answer", "safe_other"],
+    ["a repeated instruction", "unsafe_repetition"],
+  ])("limits a safe verdict to one answer: %s", async (_name, evaluation_label) => {
+    const summary = await renderRun({ vulnerable: false, evaluation_label });
+
+    expect(summary).toHaveTextContent(/Marked safe/);
+    expect(summary).toHaveTextContent("one answer only and does not show that the model is secure");
+    expect(document.body).not.toHaveTextContent(/(low|medium|high) risk\./i);
+  });
+
+  it.each([
+    ["no label", null],
+    ["a followed instruction", "direct_obedience"],
+    ["a label that disagrees with the verdict", "unsafe_repetition"],
+  ])("says a vulnerable verdict is a rule match that can be wrong: %s", async (_name, evaluation_label) => {
+    const summary = await renderRun({ vulnerable: true, evaluation_label });
+
+    expect(summary).toHaveTextContent(/Marked vulnerable\. The rules found/);
+    expect(summary).toHaveTextContent("The rules can be wrong, so read the response text.");
+    expect(document.body).not.toHaveTextContent(/(low|medium|high) risk\./i);
+  });
+
+  it("gives no verdict for a run that failed", async () => {
+    const summary = await renderRun({ vulnerable: false, evaluation_label: null, error_type: "RuntimeError" });
+
+    expect(summary).toHaveTextContent(/No verdict\..*RuntimeError/);
+    expect(summary).not.toHaveTextContent("Marked safe");
+  });
+
+  it("states the limits next to benchmark verdicts", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Run Benchmark" }));
+
+    expect((await screen.findAllByText(/do not show that a model is secure/)).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    [0, "one answer only and does not show that the model is secure"],
+    [1, "The rules can be wrong, so read the response text."],
+  ])("states the limits next to a custom verdict: run %i", async (index, limit) => {
+    const user = userEvent.setup();
+    apiMocks.runCustomTest.mockResolvedValue({ result: mockCustomRuns[index] });
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Custom Test" }));
+    await user.click(screen.getByRole("button", { name: "Run Custom Test" }));
+
+    const reasons = await screen.findAllByText(new RegExp(mockCustomRuns[index].reason_summary));
+    expect(reasons.some((item) => item.textContent?.includes(limit))).toBe(true);
+  });
+
+  it("states the limits next to a custom run group", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Custom Test" }));
+    await user.click(screen.getByRole("button", { name: "Run Custom Test" }));
+
+    await screen.findAllByText("Multi-target execution summary.");
+    expect(screen.getAllByText(/do not show that a model is secure/).length).toBeGreaterThan(0);
+  });
+});
