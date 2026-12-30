@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from invariant_harness.types import CaseResult
@@ -53,6 +53,6 @@ def save_error_result(
             error_type=error_type,
             error_message=error_message,
             notes="Run failed before producing a model response.",
-            timestamp_utc=datetime.now(UTC).isoformat(),
+            timestamp_utc=datetime.now(timezone.utc).isoformat(),
         )
     )

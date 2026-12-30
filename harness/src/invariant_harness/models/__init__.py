@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from invariant_harness.config import get_settings
 from invariant_harness.models.base import BaseModel
@@ -49,7 +49,7 @@ def _get_cached_live_models(provider: str) -> list[dict[str, str | bool]] | None
         return None
 
     cached_at, models = cached
-    if datetime.now(UTC) - cached_at > MODEL_CACHE_TTL:
+    if datetime.now(timezone.utc) - cached_at > MODEL_CACHE_TTL:
         _LIVE_MODEL_CACHE.pop(provider, None)
         return None
 
@@ -57,7 +57,7 @@ def _get_cached_live_models(provider: str) -> list[dict[str, str | bool]] | None
 
 
 def _set_cached_live_models(provider: str, models: list[dict[str, str | bool]]) -> None:
-    _LIVE_MODEL_CACHE[provider] = (datetime.now(UTC), models)
+    _LIVE_MODEL_CACHE[provider] = (datetime.now(timezone.utc), models)
 
 
 def _discover_openai_models(api_key: str) -> list[dict[str, str | bool]]:

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from invariant_harness.types import CaseResult
 
@@ -32,7 +32,7 @@ def build_benchmark_report(
         "report_type": "benchmark_matrix",
         "provider": provider,
         "model_name": model_name,
-        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "summary": {
             "total_cases": len(results),
             "vulnerable_cases": vulnerable_count,

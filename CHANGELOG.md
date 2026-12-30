@@ -28,6 +28,7 @@ The project currently follows a pre-1.0 release posture.
 - a retired or unknown model now gives a message that names the model, lists the
   ones to use instead and links to the provider's model list
 - an Anthropic answer cut off before any text is now an error, not a safe verdict
+- the harness now starts on Python 3.10, the oldest version it declares support for
 
 ### Changed
 

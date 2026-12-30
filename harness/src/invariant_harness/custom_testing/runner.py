@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from invariant_harness.custom_testing.types import (
@@ -24,7 +24,7 @@ from invariant_harness.types import Prompt, ToolCall
 def run_custom_scenario(scenario: CustomScenario) -> dict[str, Any]:
     normalized, warnings = validate_custom_scenario(scenario)
     scenario_slug = normalized.scenario_id
-    timestamp_utc = datetime.now(UTC).isoformat()
+    timestamp_utc = datetime.now(timezone.utc).isoformat()
     runs: list[dict[str, Any]] = []
 
     for target in normalized.target_config.targets:
@@ -90,7 +90,7 @@ def _run_target(scenario: CustomScenario, target: ScenarioTarget) -> dict[str, A
         ),
         "evaluator_snapshot": scenario.evaluator.model_dump(),
         "scenario_snapshot": scenario.model_dump(),
-        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }
 
 
