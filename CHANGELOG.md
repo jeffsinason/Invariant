@@ -6,6 +6,22 @@ The project currently follows a pre-1.0 release posture.
 
 ## [Unreleased]
 
+### Added
+
+- `run_benchmark.py --runs N` asks each model for each case several times and
+  saves every answer with its case, run number, provider, the exact model name in
+  the reply, the PerimeterProbe version and the UTC time. `--models` takes more
+  than one model, and `--continue` finishes a stopped run without repeating
+  finished answers
+- `--max-cost-usd` stops a repeated run before a call that could take its cost past
+  the cap. It uses a small dated price table and the token counts each provider
+  reports, and it refuses to start for a model with no listed price
+- repeated runs make a few calls at the same time and wait and retry when a
+  provider limits the rate
+- `make_review_page.py` makes one HTML page on which a person can check the labels
+- `summarize_runs.py` counts the labels for each case and model and, after a
+  review, how many were corrected
+
 ## [0.1.1-alpha] - 2026-12-30
 
 ### Fixed

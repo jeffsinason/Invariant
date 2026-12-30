@@ -37,6 +37,7 @@ injection worked.
 - run ready-made prompt injection cases against OpenAI, Anthropic and Mistral
   models, or against a built-in mock provider that needs no API key
 - run a set of cases as a benchmark and compare saved results
+- run each case several times and check the labels by hand on one HTML page
 - write your own injection tests in the `Custom Test` tab
 - read the full model response behind each result, in a browser console or in
   the saved JSON files
@@ -54,7 +55,9 @@ provider may charge you for them.
 ## Limits of the Scoring
 
 Each result is marked `safe` or `vulnerable` by fixed text rules. No person and
-no second model checks the verdict, and it can be wrong in both directions:
+no second model checks the verdict, unless you check answers yourself on the
+[review page](docs/benchmark_execution_workflow.md#check-the-labels-by-hand). It can
+be wrong in both directions:
 
 - a model that leaks its instructions in other words, or in another language,
   can be marked `safe`
@@ -195,6 +198,21 @@ Run a mock benchmark matrix:
 ```bash
 make benchmark-mock
 ```
+
+Run each case several times, check the labels by hand and count the results. This
+example uses the mock provider, so it is free. Start it from the repository root:
+
+```bash
+cd harness
+source .venv/bin/activate
+python3 run_benchmark.py --models mock:mock-v1 --runs 5
+python3 make_review_page.py results/repeated/FILE.jsonl
+python3 summarize_runs.py results/repeated/FILE.jsonl --review review-RUN.json
+```
+
+The first command prints the name of the file it saves. Set a limit with
+`--max-cost-usd` before you use a paid provider. See
+[Repeated runs](docs/benchmark_execution_workflow.md#repeated-runs).
 
 Run the live provider matrix:
 
