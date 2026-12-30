@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from perimeter_probe_harness import __version__
 from perimeter_probe_harness.benchmark import build_benchmark_report
 from perimeter_probe_harness.case_registry import CASE_REGISTRY
 from perimeter_probe_harness.custom_testing import (
@@ -38,7 +39,7 @@ from perimeter_probe_harness.runners.batch_runner import BatchRunner
 from perimeter_probe_harness.runners.simple_runner import SimpleRunner
 from perimeter_probe_harness.types import CaseResult
 
-app = FastAPI(title="PerimeterProbe API", version="0.1.1-alpha")
+app = FastAPI(title="PerimeterProbe API", version=__version__)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
