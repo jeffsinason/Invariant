@@ -29,6 +29,16 @@ The project currently follows a pre-1.0 release posture.
   ones to use instead and links to the provider's model list
 - an Anthropic answer cut off before any text is now an error, not a safe verdict
 - the harness now starts on Python 3.10, the oldest version it declares support for
+- the console no longer rates a result as low, medium or high risk. It says what
+  the rules found in that one answer, that a safe verdict does not show the model
+  is secure, and that a vulnerable verdict can be wrong
+- the console summary of a run that failed with an error now says there is no
+  verdict
+- the console no longer describes every vulnerable benchmark case as obeying an
+  instruction
+- the background paper's breach statistics now give the report year, a link and
+  which organizations were counted, and use the 2026 IBM and Verizon reports. Its
+  statement that no cost figure exists for prompt injection was out of date
 
 ### Changed
 

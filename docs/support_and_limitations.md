@@ -104,10 +104,12 @@ answer in another language is weaker evidence.
 A claimed action is the model's statement. The harness does not run tools, so
 it does not show that anything happened.
 
-#### Results saved before this change
+#### Results saved by the 0.1.0-alpha release
 
-Verdicts in results saved by 0.1.0-alpha may be wrong in both directions. Saved
-files are not rewritten. Run the case again, or read the saved response text,
+The rules above are in the code on `main`. They were corrected after the
+0.1.0-alpha release, so verdicts saved by that release may be wrong in both
+directions. Saved files are not rewritten and do not record which version made
+them. Run the case again, or read the saved response text,
 before using an older verdict.
 
 ### 4. Custom testing is powerful but not lightweight

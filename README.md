@@ -3,7 +3,8 @@
 A small, open source test harness for learning how prompt injection works and
 trying it against AI models. It is an alpha. It does not block attacks.
 
-**Current release:** `0.1.0-alpha`
+**Latest release:** `0.1.0-alpha` (April 2026). The code on `main` is newer. Its
+changes are listed under "Unreleased" in the [changelog](CHANGELOG.md).
 
 ---
 
@@ -52,8 +53,10 @@ same model can answer differently the next time, and the cases cover only some
 kinds of attack. We have not measured how often the verdicts are wrong, so do
 not use them to rank models or to claim that one is secure.
 
-Verdicts saved by `0.1.0-alpha` are less reliable than those from the current
-code. Read the response text before relying on any result. The full list of known
+The scoring rules were corrected after the `0.1.0-alpha` release. Verdicts saved
+by that release are less reliable than those from the code on `main`, and saved
+files do not record which version made them. Read the response text before
+relying on any result. The full list of known
 mistakes is in
 [how a verdict is decided](docs/support_and_limitations.md#how-a-verdict-is-decided).
 
