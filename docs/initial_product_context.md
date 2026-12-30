@@ -303,7 +303,7 @@ PerimeterProbe is an EchoForgeX project. The harness and its console are the who
 
 The whitepaper establishes the conceptual model:
 - prompt injection is a trust-boundary failure
-- prompt engineering alone is insufficient
+- prompts alone are not enough to defend against it
 - effective defense requires system-level controls, least privilege, validation layers, and observability
 
 The harness exists to operationalize that model through testable, repeatable experiments.

@@ -58,6 +58,10 @@ The project currently follows a pre-1.0 release posture.
 - the background paper's breach statistics now give the report year, a link and
   which organizations were counted, and use the 2026 IBM and Verizon reports. Its
   statement that no cost figure exists for prompt injection was out of date
+- the [background paper](docs/whitepaper.md) has a new title, and its text about
+  OWASP, NIST, Google and OpenAI now says only what the linked pages say. Several
+  sources were cited for claims they do not make. Two OpenAI links and the Google
+  link now point to the pages used
 
 ### Changed
 
