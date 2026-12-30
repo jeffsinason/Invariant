@@ -13,6 +13,11 @@ The project currently follows a pre-1.0 release posture.
   - `vitest` and its `@vitest/*` packages 4.1.11 to 4.1.12
   - `undici` 7.30.0 to 7.30.1 (used by `jsdom` in tests)
   - `source-map-js` 1.2.1 to 1.2.2 (used by `vite` and `jsdom`)
+- upgraded two more build and test packages so `npm audit` reports 0
+  vulnerabilities:
+  - `parse5` 8.0.1 to 8.1.1 (used by `jsdom` in tests), which also moves its
+    `entities` dependency from 8.0.0 to 9.0.0
+  - `semver` 6.3.1 to 6.3.2 (used by `@vitejs/plugin-react` through Babel)
 - none of these packages are included in the built console; anyone running the
   console from source with `npm run dev` should run `npm install` again to get
   the fixed development server
