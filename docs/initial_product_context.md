@@ -5,19 +5,22 @@
 **Owner:** Jeff Sinason  
 **Status:** Active Development  
 
+> **Status:** this is the original project brief, kept for background. Invariant
+> today is a small alpha test harness for learning about prompt injection. It does
+> not block attacks and it is not an industry standard.
+
 ---
 
 # 1. Project Overview
 
-Invariant is an **EchoForgeX research project** focused on building an authoritative, open-source framework for:
+Invariant is an **EchoForgeX research project** focused on building an open-source test harness for:
 
-- Detecting prompt injection vulnerabilities  
-- Demonstrating real-world exploit scenarios  
+- Trying prompt injection against AI models  
+- Demonstrating example attack scenarios  
 - Providing reproducible test cases  
-- Benchmarking LLM security across models
-- Advancing broader AI security practices  
+- Comparing how models answer the same test cases  
 
-The system is designed to become the **industry-standard reference framework for prompt injection validation and AI security**.
+It is a learning tool, not a reference standard.
 
 ---
 
@@ -46,10 +49,10 @@ This project has **two phases**:
 
 ### Phase 2 — Benchmark Suite (Future)
 - Standardized evaluation across models
-- Industry credibility layer
-- Publishable results + leaderboard
 
-Longer term, Invariant is intended to support a broader security architecture for AI applications, where trust boundaries, control points, and validation layers are enforced through system-level controls rather than delegated to prompt wording alone.
+The current scoring is not reliable enough to publish results or rank models.
+
+Invariant does not enforce trust boundaries. System-level controls are discussed as an idea in the whitepaper and are not built.
 
 ---
 
@@ -295,7 +298,7 @@ Current status against Definition of Done:
 
 # 15. Research Positioning
 
-Invariant is an EchoForgeX project. The harness is not the final product; it is the experimental backbone for a larger research and engineering effort around prompt injection resilience and AI security.
+Invariant is an EchoForgeX project. The harness and its console are the whole of the released software.
 
 The whitepaper establishes the conceptual model:
 - prompt injection is a trust-boundary failure
@@ -309,7 +312,7 @@ The harness exists to operationalize that model through testable, repeatable exp
 # 16. Codex Instructions (IMPORTANT)
 
 ## Goal
-Build a modular, extensible prompt injection testing framework.
+Build a modular, extensible prompt injection test harness.
 
 ## Context
 - Use existing directory structure  

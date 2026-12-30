@@ -4,7 +4,7 @@
 
 This document outlines the design considerations, technology choices, and implementation direction for a live front-end that can be used to run prompt injection attempts against the Invariant harness.
 
-Invariant is an EchoForgeX project. The front-end should support the research goal of building an industry-standard framework for prompt injection validation and broader AI security.
+Invariant is an EchoForgeX project. The front-end should make it easier to learn how prompt injection works by running tests and reading the results.
 
 The front-end is not a separate system. It should act as an operator layer on top of the existing harness, benchmark tooling, and saved artifact model.
 
@@ -346,18 +346,16 @@ Add Playwright coverage for:
 
 For the post-baseline evolution of the console and custom-test workflows, see [ui_roadmap.md](ui_roadmap.md).
 
-## Relationship to the Next Framework Phase
+## Role of the Front-End
 
-The front-end is not the final framework.
-
-Its role is to accelerate:
+The front-end does not block attacks. Its role is to accelerate:
 - empirical testing
 - case iteration
 - provider comparison
 - operator feedback
 - evidence review by both technical and non-technical users
 
-That directly informs the next major phase: building the actual defensive framework for preventing prompt injection through trust boundaries and system-level controls.
+Defenses against prompt injection are not part of the front-end or the harness.
 
 ## Recommendation
 

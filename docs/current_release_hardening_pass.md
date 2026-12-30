@@ -25,7 +25,7 @@ to:
 
 1. prefer clarity over new surface area
 2. fix real first-run and public-repo gaps first
-3. do not confuse future framework direction with current OSS deliverable
+3. describe only what the release does; it does not block attacks
 4. keep the current release centered on:
    - harness
    - operator console
@@ -65,7 +65,7 @@ to:
 
 ## Out of Scope For This Pass
 
-- full prevention framework implementation
+- any feature that blocks attacks
 - SaaS deployment
 - broad enterprise packaging
 - major new workflow families
@@ -119,8 +119,9 @@ These are the remaining items worth considering before public technical preview.
 
 ### C. Dependency hygiene
 
-- review frontend npm vulnerability output
-- decide whether to remediate before preview or document as known release hygiene
+- done: the reported frontend advisories are fixed, and `npm audit` reported 0
+  vulnerabilities on 2026-12-30
+- run `npm audit` again before each release
 
 ### D. Final pre-release validation
 
@@ -158,7 +159,7 @@ This keeps the current release coherent and prevents last-minute scope creep.
 
 1. perform the final README/public-packaging polish
 2. make an explicit release naming decision
-3. review npm vulnerability posture
+3. run `npm audit` again before release
 4. run one final workflow validation pass
 5. separately evaluate Gemini, Grok, and a third provider candidate
 

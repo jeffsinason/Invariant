@@ -30,7 +30,7 @@ This means:
 It does **not** yet mean:
 - broad general public maturity
 - finished production readiness
-- finished prevention-framework delivery
+- any ability to block attacks
 
 ## Deliverable Fit
 
@@ -117,14 +117,13 @@ Evidence:
 - release-readiness doc defines scope boundaries
 - alpha posture is explicit
 
-### 8. Understand the connection to EchoForgeX and the future framework
+### 8. Understand the connection to EchoForgeX
 
 **Status: met**
 
 Evidence:
 - README and docs consistently frame Invariant as an EchoForgeX project
-- phased build plan and related docs connect the harness to the broader
-  framework direction
+- README and docs state that the release does not block attacks
 
 ## Hardening Workstream Assessment
 
@@ -166,7 +165,8 @@ Evidence:
 
 **Status: strong enough for preview**
 
-The harness is already meaningful and provider-differentiating.
+The harness runs the same cases against each provider. Its verdicts can be wrong
+and should not be used to rank providers.
 
 ### Operator console
 
@@ -202,19 +202,13 @@ trimmed and sharpened further for first-time public readers.
 
 ### 2. Dependency hygiene risk
 
-The frontend dependency install still reports moderate vulnerabilities.
-
-Current known output:
-- `vite` advisory related to optimized deps `.map` handling
-- transitive `esbuild` advisory related to dev-server request handling
-
-This should be reviewed before broad public attention, even if it does not
-block technical preview.
+The `vite` and `esbuild` advisories noted in the first version of this assessment
+have been fixed. `npm audit` reported 0 vulnerabilities on 2026-12-30. New
+advisories can appear at any time, so run it again before each release.
 
 ### 3. Alpha expectation risk
 
-Some users may interpret the project as the prevention framework itself rather
-than the testing/operator surface for that broader direction.
+Some users may think that Invariant blocks attacks. It only tests for them.
 
 This is a messaging risk and should be managed in the release announcement.
 
@@ -227,7 +221,7 @@ These are the tasks I would still recommend before announcing publicly:
    - `0.1.0-alpha`
    - `technical preview`
    - or both
-3. review and document the frontend dependency vulnerability posture
+3. run `npm audit` again and fix anything new
 4. optionally do one final UI walkthrough to confirm screenshots still match
 
 ## Ship Recommendation
@@ -239,7 +233,7 @@ These are the tasks I would still recommend before announcing publicly:
 That means:
 - do not hold the release for major new feature work
 - do not bundle provider expansion into this release decision
-- do not wait for the prevention framework phase
+- do not describe the release as something that prevents attacks
 
 The product is already coherent enough to support:
 - public visibility

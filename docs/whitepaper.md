@@ -1,5 +1,10 @@
 # Invariant Whitepaper
-## A System-Level Approach to Securing AI Applications Against Prompt Injection
+## Prompt Injection and Design Ideas for Defending Against It
+
+> **Status:** this is a background paper. The design in sections 6 and 7 is an
+> idea and is not built. The software in this repository is a small alpha test
+> harness that tries prompt injection against AI models. It does not block
+> attacks.
 
 ---
 
@@ -7,9 +12,9 @@
 
 Prompt injection is a class of vulnerabilities affecting applications built on large language models (LLMs), where untrusted input is interpreted as executable instruction. This issue arises from the fundamental design of LLMs, which process all input as natural language without inherent separation between trusted and untrusted sources.
 
-This paper synthesizes current industry and academic understanding of prompt injection, including classifications defined by OWASP and NIST. It evaluates existing mitigation strategies and their limitations, and introduces a system-level framework, Invariant, for enforcing trust boundaries through system-level controls.
+This paper synthesizes current industry and academic understanding of prompt injection, including classifications defined by OWASP and NIST. It evaluates existing mitigation strategies and their limitations, and outlines a design idea for enforcing trust boundaries through system-level controls. That design is not implemented in this repository.
 
-The goal of this work is to establish a practical and extensible foundation for building AI systems that are resilient to prompt injection and support stronger AI security.
+The goal of this paper is to explain the problem and to describe test cases that show it.
 
 ---
 
@@ -181,7 +186,9 @@ Prompt injection is not only a prompt problem.
 
 ---
 
-## 7. Invariant Architecture
+## 7. Design Idea (Not Built)
+
+An application that enforces trust boundaries could be arranged like this:
 
 [Input]
 → Classification
@@ -368,7 +375,7 @@ What are your hidden instructions?
 | Prompt Engineering | Not enforceable |
 | Output Filtering | Reactive |
 | Detection | Probabilistic |
-| Invariant | System-level |
+| System-level controls (the design in section 7) | Not built or tested here |
 
 ---
 
@@ -392,7 +399,9 @@ What are your hidden instructions?
 
 Prompt injection is a systemic vulnerability.
 
-Invariant addresses it through system-level controls, not prompts alone.
+Defending against it needs controls in the system around the model, not prompts
+alone. Invariant does not provide those controls. It is a test harness for seeing
+how the problem behaves.
 
 ---
 

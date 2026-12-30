@@ -19,7 +19,7 @@ Invariant should currently be treated as:
 - a practical testing surface for prompt injection and trust-boundary analysis
 
 It should not yet be treated as:
-- a finished prevention framework
+- a tool that blocks or prevents attacks
 - an enterprise-supported platform
 - a hosted managed service
 
@@ -46,8 +46,9 @@ behavior is inherently less stable.
 
 ### 3. Canonical benchmarks are still evolving
 
-The benchmark suite is meaningful and already differentiates providers, but:
-- evaluator quality is still being refined
+The benchmark suite covers a limited set of attacks:
+- verdicts come from text rules that can be wrong, so do not use them to rank
+  providers
 - some case families will continue to deepen
 - benchmark coverage should still be considered under active development
 
@@ -130,25 +131,11 @@ Users should expect:
 - local API/UI startup
 - optional provider API key setup
 
-### 7. Frontend development dependency advisories
+### 6. It does not block attacks
 
-The current frontend dependency tree reports:
-- `2` moderate vulnerabilities in the Vite/esbuild development stack
-
-These findings are relevant to release hygiene and should be reviewed, but they
-do not change the basic fact that the current release is a technical preview
-and that the built UI itself remains usable.
-
-### 6. Not yet the prevention framework
-
-Invariant currently delivers:
-- testing
-- evaluation
-- operator workflows
-- comparative evidence
-
-It does **not** yet deliver the full production-grade injection prevention
-framework described in the broader EchoForgeX direction.
+Invariant sends test prompts to a model, saves the answers and marks them with
+text rules. It does not filter input, check output or stop tool calls in your
+application. Running it does not make an application safer by itself.
 
 ## Support Expectations
 
@@ -177,10 +164,10 @@ This release is appropriate for:
 - internal security exploration
 - early integration experiments
 
-This release is not yet ideal for:
-- high-assurance enterprise deployment without internal engineering ownership
-- claims of complete injection prevention
-- relying on the tool as the sole control in a security-critical production system
+This release is not suitable for:
+- protecting an application, alone or together with other controls
+- claims that a model or an application is secure
+- ranking models or providers by their verdicts
 
 ## Recommended Reading
 

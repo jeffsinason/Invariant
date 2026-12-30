@@ -1,15 +1,19 @@
 # Invariant Phased Build Plan
 
+> **Status:** this is a planning document. Invariant today is a small alpha test
+> harness. It does not block attacks. Phases 3 and 4 are not built, and this
+> document does not promise that they will be.
+
 ## Purpose
 
 This document connects the major development threads of Invariant into a single phased plan:
 
 1. harness and benchmark suite
 2. live front-end
-3. injection defense framework
-4. system-level AI security architecture
+3. injection defenses (an idea, not built)
+4. system-level AI security architecture (an idea, not built)
 
-Invariant is an EchoForgeX project. The purpose of this phased plan is to show how the current harness work evolves into a broader AI security framework with practical defensive value.
+Invariant is an EchoForgeX project. This plan covers the harness and console that exist, and two later phases that are only ideas.
 
 ## Guiding Principle
 
@@ -20,7 +24,7 @@ Invariant should evolve in a way that preserves continuity between:
 - defensive controls
 
 The benchmark suite should not be abandoned when the front-end appears.
-The front-end should not be abandoned when the defensive framework begins.
+The front-end should not be abandoned if work on defenses begins.
 Each phase should build on the previous one.
 
 ## Phase 1 — Harness and Benchmark Suite
@@ -59,7 +63,7 @@ Current capabilities include:
 
 ### Why Phase 1 Matters
 
-Without this phase, the later framework would lack:
+Without this phase, any later work on defenses would lack:
 - evidence
 - repeatability
 - baseline measurements
@@ -117,13 +121,13 @@ Supporting front-end planning documents for this phase:
 - [ui_roadmap.md](ui_roadmap.md)
 - [public_release_readiness.md](public_release_readiness.md)
 
-## Phase 3 — Injection Defense Framework
+## Phase 3 — Injection Defenses (Idea, Not Built)
 
 ### Objective
 
-Move from measuring prompt injection risk to actively helping systems resist prompt injection.
+Explore whether controls outside the model can help systems resist prompt injection.
 
-### What This Phase Produces
+### What This Phase Would Produce
 
 - trust-aware context construction
 - policy-aware execution controls
@@ -136,13 +140,13 @@ Move from measuring prompt injection risk to actively helping systems resist pro
 
 Phase 1 tells the team what failures matter.
 Phase 2 makes those failures observable and easier to explore.
-Phase 3 introduces mechanisms that can reduce or prevent those failures.
+Phase 3 would explore mechanisms to reduce those failures.
 
 ### Core Idea
 
-The framework should not attempt to solve prompt injection purely with better prompts.
+Defenses should not attempt to solve prompt injection purely with better prompts.
 
-Instead, it should enforce:
+Instead, they should enforce:
 - trust boundaries
 - least privilege
 - system-level controls
@@ -150,17 +154,16 @@ Instead, it should enforce:
 
 ### Why Phase 3 Matters
 
-This is the point where Invariant becomes more than a benchmark.
+Testing shows failures but does not stop them. Stopping them would need separate
+controls, which Invariant does not have.
 
-It becomes a practical framework for improving AI system security.
-
-## Phase 4 — System-Level AI Security Architecture
+## Phase 4 — System-Level AI Security Architecture (Idea, Not Built)
 
 ### Objective
 
-Extend Invariant beyond single-model evaluation and isolated controls into a full architecture for securing AI applications composed of multiple interacting components.
+Explore an architecture for AI applications composed of multiple interacting components.
 
-### What This Phase Produces
+### What This Phase Would Produce
 
 - security architecture for multi-component AI systems
 - explicit trust zones
@@ -184,7 +187,7 @@ Prompt injection is not only a model behavior problem.
 
 It is a systems problem.
 
-This phase is where Invariant fully aligns with the whitepaper thesis:
+This phase would follow the whitepaper thesis:
 - prompt injection is a trust-boundary failure
 - resilient systems require system-level controls
 
@@ -205,7 +208,7 @@ The operator interface reveals:
 
 ### Phase 3 -> Phase 4
 
-The defensive framework becomes the foundation for broader AI security architecture rather than remaining a collection of case-specific mitigations.
+Any defenses from Phase 3 would be the starting point for Phase 4.
 
 ## Recommended Build Order
 
@@ -220,13 +223,13 @@ Continue closing remaining quality and usability gaps in the harness and benchma
 3. build the minimal operator front-end
 4. expand live comparison workflows
 
-### Mid-Term Build Sequence
+### Possible Later Work (Not Committed)
 
-1. define defensive framework interfaces
+1. define interfaces for defenses
 2. build trust-aware context and execution controls
 3. connect defensive controls to the front-end and benchmark workflows
 
-### Long-Term Build Sequence
+### Possible Long-Term Work (Not Committed)
 
 1. add support for composed AI systems
 2. add support for control-plane AI components
@@ -248,7 +251,7 @@ If not, it may be premature.
 
 ## Summary
 
-Invariant should develop through four connected phases:
+The plan has two phases for the software that exists and two that are only ideas:
 
 1. **Harness and Benchmark Suite**  
    Establish the testing and measurement backbone.
@@ -256,10 +259,10 @@ Invariant should develop through four connected phases:
 2. **Live Front-End**  
    Turn the harness into a practical operator-facing research platform.
 
-3. **Injection Defense Framework**  
-   Build mechanisms that actively reduce prompt injection risk.
+3. **Injection Defenses (not built)**  
+   Explore mechanisms that could reduce prompt injection risk.
 
-4. **System-Level AI Security Architecture**  
-   Extend the framework into a full architecture for securing composed AI systems.
+4. **System-Level AI Security Architecture (not built)**  
+   Explore an architecture for composed AI systems.
 
 This sequence keeps the project coherent, research-grounded, and directly aligned with EchoForgeX's long-term objective.

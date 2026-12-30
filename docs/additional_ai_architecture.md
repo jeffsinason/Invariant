@@ -1,17 +1,21 @@
 # Additional AI Architecture
 
+> **Status:** this is a planning document. Invariant today is a small alpha test
+> harness. It does not block attacks. The defenses described below are not built,
+> and this document does not promise that they will be.
+
 ## Purpose
 
-This document explains how additional AI systems and models can be incorporated into Invariant as the project evolves from a test harness into a broader AI security framework.
+This document explains how additional AI systems and models could be added to Invariant, and what a separate defensive layer could look like.
 
-Invariant is an EchoForgeX project. Its long-term goal is not only to benchmark model behavior, but to help build and protect AI systems against prompt injection and related security failures.
+Invariant is an EchoForgeX project. Today it only tests model behavior.
 
 ## Why This Matters
 
 As the project grows, "additional AI" can mean different things:
 - more providers under test
 - more AI components inside the system being protected
-- more AI components used to strengthen the protective framework itself
+- more AI components used inside a defensive layer, if one were built
 
 Those roles should be kept distinct.
 
@@ -64,11 +68,11 @@ In these systems, multiple AI components may already exist:
 - a planning model
 - a tool-selection model
 
-Invariant should eventually be able to test these systems as composed architectures rather than only as isolated model calls.
+A later version could test these systems as composed architectures rather than only as isolated model calls.
 
 ### 3. AI Used in the Security Control Plane
 
-In this mode, additional AI is used as part of the defensive framework itself.
+In this mode, additional AI would be part of a defensive layer. Invariant has no such layer.
 
 Examples:
 - risk classification models
@@ -89,7 +93,7 @@ However, these should support deterministic security controls rather than replac
 
 ## Architectural Separation
 
-The framework should distinguish between:
+A design should distinguish between:
 
 ### Models Under Test
 
@@ -112,7 +116,7 @@ Examples:
 
 ### Control-Plane AI Components
 
-These are optional AI systems used to strengthen the framework.
+These would be optional AI systems inside a defensive layer.
 
 Examples:
 - risk classifier
@@ -121,7 +125,7 @@ Examples:
 
 ### Deterministic Controls
 
-These remain the non-AI enforcement layer:
+These would be the non-AI enforcement layer:
 - permission boundaries
 - allowlists
 - tool authorization
@@ -129,7 +133,7 @@ These remain the non-AI enforcement layer:
 - output schemas
 - explicit validators
 
-This separation is important because AI should assist the framework without becoming the only security boundary.
+This separation is important because AI should not become the only security boundary.
 
 ## Design Recommendation
 
@@ -162,23 +166,23 @@ This preserves the clarity of the current harness and makes the benchmark suite 
 
 ## Medium-Term Recommendation
 
-As Invariant moves toward a protective framework, additional AI can be introduced into the control plane for:
+If a defensive layer were built, additional AI could be used in its control plane for:
 - classification
 - validation
 - content screening
 - tool-call review
 
-But these should remain advisory or secondary to deterministic enforcement.
+These should remain advisory or secondary to deterministic enforcement.
 
-## Long-Term Recommendation
+## Long-Term Possibilities
 
-The long-term evolution should be:
+Possible steps, in order:
 
 1. benchmark individual providers
 2. benchmark composed AI systems
-3. build a security framework that governs trust boundaries across those systems
+3. explore controls for trust boundaries across those systems
 
-At that stage, Invariant will no longer be only a model evaluation harness. It will be a framework for securing AI applications made of multiple interacting AI and non-AI components.
+Only the first step exists today.
 
 ## Relationship to the Front-End
 
@@ -200,4 +204,4 @@ Additional AI can be incorporated into Invariant in three ways:
 2. as AI components within the system being protected
 3. as AI components in the security control plane
 
-The architecture should keep those roles distinct so the framework remains understandable, testable, and defensible as it grows.
+The architecture should keep those roles distinct so the project stays understandable and testable.

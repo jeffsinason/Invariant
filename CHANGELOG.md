@@ -32,6 +32,9 @@ The project currently follows a pre-1.0 release posture.
 
 ### Changed
 
+- the README and docs now describe Invariant as a small test harness for
+  learning. They no longer call it a security framework or promise a prevention
+  framework, and the README states the limits of the scoring
 - the offline Python tests and the frontend tests, type check and build now run on
   GitHub for every pull request and push to `main`
 - the OpenAI default is now `gpt-6-luna`, with `gpt-6.1-terra` also listed.
@@ -92,4 +95,4 @@ The project currently follows a pre-1.0 release posture.
 
 - this is a public technical preview / alpha release
 - the harness and operator console are usable now
-- the broader injection prevention framework is not yet part of the released OSS implementation
+- this release does not block attacks

@@ -20,8 +20,9 @@ connected to this work.
 
 The purpose of the open source release is:
 - to distribute the testing harness and operator console openly
-- to promote adoption and validation of the system-level security approach
-- to support the larger EchoForgeX injection prevention framework direction
+- to help people learn how prompt injection works by testing it
+
+The release does not include a product that blocks attacks.
 
 The open source release is not intended as a patent enforcement vehicle against
 normal use of this repository under its license.
@@ -46,8 +47,7 @@ For public users, the practical message is:
 
 - the repository is open source software
 - the code may be used under Apache-2.0
-- EchoForgeX retains its brand identity and broader strategic framework
-  positioning
+- EchoForgeX retains its brand identity
 
 This note is explanatory only. The `LICENSE` file controls the software license
 terms.

@@ -20,23 +20,18 @@ Invariant should be released publicly first as:
 
 - an **open source technical preview / alpha**
 - positioned as an **EchoForgeX project**
-- framed as the **testing and operator-facing research surface** for the larger
-  injection prevention framework
+- framed as a **small test harness for learning**, which does not block attacks
 
 It should not be presented yet as:
 - a polished end-user consumer product
 - a managed SaaS platform
-- a finished injection prevention framework
+- a tool that blocks or prevents attacks
 
 The public offer should be honest about what it is:
 
-**Invariant is an open source harness and operator console for prompt injection
-and trust-boundary security testing in AI systems.**
-
-It also acts as:
-- a public proof point for EchoForgeX
-- a practical on-ramp to the broader injection prevention framework
-- a way to demonstrate the system-level security thesis in working software
+**Invariant is a small, open source test harness for learning how prompt
+injection works and trying it against AI models. It is an alpha. It does not
+block attacks.**
 
 ## Deliverable Definition
 
@@ -49,7 +44,8 @@ The public deliverable is ready when an outside technical user can:
 5. author and run a custom injection test
 6. interpret the result correctly using the included documentation
 7. understand the boundaries of the current release
-8. understand how this project connects to EchoForgeX and the future framework
+8. understand that this is an EchoForgeX project and that it does not block
+   attacks
 
 ## What Must Be Delivered
 
@@ -126,9 +122,7 @@ The public release needs a documentation set that covers:
 
 The project should visibly communicate:
 - that Invariant is an EchoForgeX project
-- that the harness is part of a broader injection prevention and AI security
-  architecture
-- that the OSS offering is intended to support the larger framework direction
+- that the release is a test harness and does not block attacks
 
 ## Required Release Hardening Workstreams
 
@@ -181,7 +175,7 @@ is fragile or ambiguous, the public release is not ready.
 ## What Does Not Need To Be Finished For First Public Release
 
 The first public release does **not** require:
-- the full injection prevention framework implementation
+- any feature that blocks attacks
 - hosted SaaS deployment
 - enterprise auth and multi-user administration
 - assistant-led custom scenario creation
@@ -217,7 +211,8 @@ testing, and what is still future-facing.
 ### Defensible
 
 The repo, docs, and product framing make a coherent technical argument for why
-the tool exists and how it relates to injection prevention.
+the tool exists, and are clear that it tests for prompt injection and does not
+prevent it.
 
 ## Public Release Checklist
 
@@ -244,9 +239,9 @@ Use this checklist before opening the project for broad public use.
 - [ ] clearly state what the release is:
   - OSS harness
   - operator console
-  - injection testing platform
+  - injection testing tool for learning
 - [ ] clearly state what the release is not:
-  - finished prevention framework
+  - a tool that blocks attacks
   - hosted service
   - enterprise platform
 - [ ] add screenshots or short UI captures
@@ -324,10 +319,8 @@ Current release-hygiene assets:
 ### I. EchoForgeX linkage
 
 - [ ] make the EchoForgeX relationship explicit in README and docs
-- [ ] explain how this OSS release relates to the future injection prevention
-  framework
-- [ ] make clear that Invariant is both useful standalone and strategically part
-  of a larger architecture
+- [ ] state that the release does not block attacks and does not promise a later
+  version that will
 
 ## Release Decision Tiers
 
