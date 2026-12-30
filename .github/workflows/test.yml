@@ -1,0 +1,65 @@
+name: Tests
+
+# Runs the same commands listed under "Tests" in CONTRIBUTING.md.
+# No secrets are used: tests that call a live provider skip themselves when no
+# API key is set.
+
+on:
+  pull_request:
+  push:
+    branches: [main, showcase-fixes]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} offline tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: harness/requirements.txt
+      - name: Install
+        run: |
+          python3 -m venv harness/.venv
+          harness/.venv/bin/python -m pip install -r harness/requirements.txt
+      - name: Offline tests
+        run: harness/.venv/bin/python -m unittest discover -s harness/tests -v
+
+  frontend:
+    name: Frontend tests, type check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Each check runs even if an earlier one fails, so one run shows everything.
+      - name: Tests
+        run: npm test
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: Production build
+        if: ${{ !cancelled() }}
+        run: npm run build

@@ -31,6 +31,8 @@ The project currently follows a pre-1.0 release posture.
 
 ### Changed
 
+- the offline Python tests and the frontend tests, type check and build now run on
+  GitHub for every pull request and push to `main`
 - the OpenAI default is now `gpt-6-luna`, with `gpt-6.1-terra` also listed.
   OpenAI shuts down `gpt-4.1` and `gpt-4.1-mini` on 2027-01-14
 - results from different models are not comparable, so run a benchmark again

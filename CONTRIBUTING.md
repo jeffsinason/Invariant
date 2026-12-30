@@ -69,19 +69,29 @@ Contributions should:
 
 ## Tests
 
-Before submitting a pull request, run what is relevant:
+GitHub runs these same commands on every pull request and every push to `main`
+(see [`test.yml`](.github/workflows/test.yml)). Before submitting a pull request,
+run what is relevant, starting from the repository root.
 
 Backend:
 
 ```bash
+python3 -m venv harness/.venv
+harness/.venv/bin/python -m pip install -r harness/requirements.txt
 harness/.venv/bin/python -m unittest discover -s harness/tests -v
 ```
+
+Python 3.10 or newer is required. Tests that call a live provider are skipped on
+GitHub. On your machine they run, and may cost money, if a provider API key is
+set in your shell environment.
 
 Frontend:
 
 ```bash
 cd frontend
+npm ci
 npm test
+npm run typecheck
 npm run build
 ```
 
