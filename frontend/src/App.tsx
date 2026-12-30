@@ -2135,10 +2135,10 @@ export function App() {
     <main className="shell">
       <section className="header-band">
         <div className="header-identity">
-          <p className="eyebrow">EchoForgeX / PerimeterProbe</p>
+          <p className="eyebrow">Operator Console</p>
           <div className="title-row">
             <img className="product-icon" src="/perimeter-probe-icon.svg" alt="PerimeterProbe icon" />
-            <h1>PerimeterProbe Operator Console</h1>
+            <h1>PerimeterProbe by EchoForgeX</h1>
           </div>
           <p className="subtitle">
             Run injection cases, inspect benchmark artifacts, and compare provider behavior

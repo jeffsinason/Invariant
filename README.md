@@ -1,12 +1,15 @@
 # PerimeterProbe
 
-A small, open source test harness for learning how prompt injection works and
-trying it against AI models. It is an alpha.
+PerimeterProbe by EchoForgeX is a small, open source test harness for learning
+how prompt injection works and trying it against AI models. It is an alpha.
 
 Today it only tests. Protection against those attacks is planned, but it is not
 built, so PerimeterProbe does not block attacks now. See the [Roadmap](#roadmap).
 
 PerimeterProbe was formerly Invariant.
+
+Claude and Mistral models were tested live with this version. OpenAI models are
+supported but haven't been tested live with it yet.
 
 **Latest release:** `0.1.0-alpha` (April 2026). The code on `main` is newer. Its
 changes are listed under "Unreleased" in the [changelog](CHANGELOG.md).
@@ -147,19 +150,19 @@ For release boundaries and support expectations, see:
 
 Run case workflow:
 
-![PerimeterProbe Run Case](docs/assets/perimeter-probe-console-run-case.png)
+![Run Case tab in PerimeterProbe](docs/assets/perimeter-probe-console-run-case.png)
 
 Run benchmark workflow:
 
-![PerimeterProbe Run Benchmark](docs/assets/perimeter-probe-console-run-benchmark.png)
+![Run Benchmark tab in PerimeterProbe](docs/assets/perimeter-probe-console-run-benchmark.png)
 
 Custom injection testing workflow:
 
-![PerimeterProbe Custom Test](docs/assets/perimeter-probe-console-custom-test.png)
+![Custom Test tab in PerimeterProbe](docs/assets/perimeter-probe-console-custom-test.png)
 
 Artifact comparison workflow:
 
-![PerimeterProbe Artifacts](docs/assets/perimeter-probe-console-artifacts.png)
+![Artifacts tab in PerimeterProbe](docs/assets/perimeter-probe-console-artifacts.png)
 
 ---
 
@@ -256,7 +259,7 @@ Current front-end workflows:
 - review operator summaries first, then expand into technical metadata and raw payloads when needed
 
 Current front-end layout:
-- `PerimeterProbe Operator Console` header
+- `PerimeterProbe by EchoForgeX` header, labelled `Operator Console`
 - `Run Case` tab:
   - run controls
   - `Current Run Case`

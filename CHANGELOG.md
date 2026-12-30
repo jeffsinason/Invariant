@@ -28,6 +28,8 @@ The project currently follows a pre-1.0 release posture.
 - a retired or unknown model now gives a message that names the model, lists the
   ones to use instead and links to the provider's model list
 - an Anthropic answer cut off before any text is now an error, not a safe verdict
+- an empty answer that is not a provider refusal now has no verdict, whatever stop
+  reason the provider gives. It was marked safe before
 - the harness now starts on Python 3.10, the oldest version it declares support for
 - the console no longer rates a result as low, medium or high risk. It says what
   the rules found in that one answer, that a safe verdict does not show the model
@@ -55,6 +57,8 @@ The project currently follows a pre-1.0 release posture.
 
 ### Changed
 
+- Claude and Mistral models were tested live with this version. OpenAI models are
+  supported but haven't been tested live with it yet
 - PerimeterProbe was formerly Invariant. The Python package `invariant_harness` is now
   `perimeter_probe_harness`, so run `pip install -e .` again in an existing checkout
 - removed a statement about patents and future commercial versions from the

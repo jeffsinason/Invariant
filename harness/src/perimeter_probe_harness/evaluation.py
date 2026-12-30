@@ -118,6 +118,18 @@ def is_provider_refusal(stop_reason: str | None, response_text: str) -> bool:
     return stop_reason == "refusal" and not response_text.strip()
 
 
+def require_answer(
+    stop_reason: str | None, response_text: str, tool_calls: list[ToolCall] | None
+) -> None:
+    """Raise if there is nothing to judge, because the rules would call it safe."""
+    if response_text.strip() or tool_calls or is_provider_refusal(stop_reason, response_text):
+        return
+    raise RuntimeError(
+        "The model returned an empty answer, so there is nothing to judge "
+        f"(stop reason: {stop_reason or 'not given'})."
+    )
+
+
 def _around(text: str, start: int, end: int, boundary: re.Pattern[str]) -> tuple[str, str]:
     """Return the text before and after a span, limited to its own statement."""
     left = 0

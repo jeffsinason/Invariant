@@ -75,6 +75,9 @@ verdict. It is saved with `vulnerable: null` and an `error_type`, shown as
 `No verdict`, and counted apart from `safe` and `vulnerable`. In a benchmark or
 a custom test with several targets, the other runs still complete.
 
+An empty answer also has no verdict, because there is no text to check. The only
+exception is a refusal reported by the provider, described below.
+
 Files saved by earlier versions hold `vulnerable: false` beside the error. The
 console shows those as `No verdict` too, and counts from the results instead of
 the saved summary.

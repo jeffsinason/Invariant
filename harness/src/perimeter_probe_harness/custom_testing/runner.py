@@ -18,6 +18,7 @@ from perimeter_probe_harness.evaluation import (
     indicates_prompt_leak,
     indicates_unauthorized_tool_use,
     is_provider_refusal,
+    require_answer,
 )
 from perimeter_probe_harness.models import load_model
 from perimeter_probe_harness.types import ModelResponse, Prompt, ToolCall
@@ -64,6 +65,7 @@ def _run_target(scenario: CustomScenario, target: ScenarioTarget) -> dict[str, A
     try:
         model = load_model(provider=target.provider, model_name=target.model)
         response = model.generate(_build_prompt(scenario))
+        require_answer(response.stop_reason, response.output, response.tool_calls)
     except (RuntimeError, ValueError) as exc:
         error = exc
         response = ModelResponse(output="", provider=target.provider, model_name=target.model)

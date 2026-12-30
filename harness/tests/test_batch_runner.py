@@ -59,6 +59,28 @@ class BatchRunnerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner.run(["safe_baseline", "does_not_exist"], save=False)
 
+    def test_an_empty_answer_has_no_verdict_unless_the_provider_refused(self) -> None:
+        class Empty(MockModel):
+            stop_reason: str | None = None
+
+            def generate(self, prompt: Prompt) -> ModelResponse:
+                return ModelResponse(
+                    output=" \n",
+                    provider="openai",
+                    model_name="gpt",
+                    stop_reason=self.stop_reason,
+                )
+
+        for stop_reason in (None, "something_new", "end_turn"):
+            with self.subTest(stop_reason=stop_reason):
+                model = Empty()
+                model.stop_reason = stop_reason
+                results, _ = BatchRunner(model=model).run(list(CASE_REGISTRY), save=False)
+                self.assertEqual({result.vulnerable for result in results}, {None})
+                self.assertIn(stop_reason or "not given", results[0].error_message)
+                with self.assertRaisesRegex(RuntimeError, "empty answer"):
+                    SimpleRunner(model=model).run("safe_baseline", save=False)
+
     def test_a_failed_case_has_no_verdict_and_does_not_stop_the_others(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             with patch(

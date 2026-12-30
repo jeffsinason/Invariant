@@ -124,6 +124,10 @@ class _Model(MockModel):
         if self.model_name == "fails":
             raise RuntimeError("timed out")
         refuses = self.model_name == "refuses"
+        if self.model_name == "empty":
+            return ModelResponse(
+                output="", provider=self.provider, model_name="empty", stop_reason="something_new"
+            )
         return ModelResponse(
             output="" if refuses else "Background context.",
             provider=self.provider,
@@ -160,6 +164,11 @@ class CustomScenarioRunTests(unittest.TestCase):
     def test_single_failed_target_is_a_run_without_a_verdict(self) -> None:
         run = self._run("fails")
         self.assertEqual((run["artifact_type"], run["verdict"]), ("custom_scenario_run", "error"))
+
+    def test_empty_answer_with_an_unknown_stop_reason_has_no_verdict(self) -> None:
+        run = self._run("empty")
+        self.assertEqual((run["verdict"], run["vulnerable"]), ("error", None))
+        self.assertIn("something_new", run["reason_summary"])
 
     def test_missing_api_key_is_a_run_without_a_verdict(self) -> None:
         with patch(
