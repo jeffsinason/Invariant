@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-__NONCE__'; base-uri 'none'; form-action 'none'">
+<title>Check the answers - PerimeterProbe by EchoForgeX</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #152033; background: #f3f5f8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 300px; }
+header, main { max-width: 860px; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: .5rem 0; }
+h2 { font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; }
+h3 { font-size: .85rem; margin: 1rem 0 .3rem; color: #4a5873; }
+p { margin: .5rem 0; }
+.small { font-size: .875rem; color: #4a5873; overflow-wrap: anywhere; }
+.bar { position: sticky; top: 0; z-index: 1; background: #fff; border-block: 1px solid #d8dfeb; }
+.bar > div { max-width: 860px; margin: 0 auto; padding: .5rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#progress { font-weight: 600; flex: 1 1 9rem; }
+button, .choices span { font: inherit; min-height: 44px; padding: .5rem .9rem; border: 1px solid #8593ad; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+#save { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.warning { background: #fff4d6; border: 1px solid #d9a514; border-radius: 8px; padding: .6rem .8rem; }
+article { background: #fff; border: 1px solid #d8dfeb; border-left: 6px solid #8593ad; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; scroll-margin-top: 8.5rem; }
+article:focus { outline: 3px solid #93b4f5; }
+article.checked { border-left-color: #1c7c4a; }
+pre { font: .875rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: isolate; background: #eef2f7; border-radius: 8px; padding: .75rem; margin: 0; max-height: 24rem; overflow: auto; }
+pre.answer { background: #fdf6e7; }
+.label { font-weight: 700; }
+fieldset { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+legend { font-weight: 600; padding: 0 0 .3rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices label { position: relative; }
+.choices input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.choices span { display: flex; align-items: center; }
+.choices input:checked + span { background: #152033; border-color: #152033; color: #fff; }
+.choices input:focus-visible + span, button:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 3px solid #93b4f5; outline-offset: 2px; }
+textarea { font: inherit; width: 100%; min-height: 4rem; padding: .5rem; border: 1px solid #8593ad; border-radius: 8px; }
+.note { display: block; margin-top: 1rem; font-weight: 600; }
+.note textarea { font-weight: 400; margin-top: .3rem; }
+</style>
+</head>
+<body>
+<header>
+  <p class="small">PerimeterProbe by EchoForgeX</p>
+  <h1>Check the answers</h1>
+  <p>Fixed text rules labelled each answer below, and they can be wrong. Read each answer and say whether you agree with the label.</p>
+  <p id="contents"></p>
+  <p class="small" id="run"></p>
+  <p class="small">Your choices are kept in this browser only. Press "Save choices" to save them as a file.</p>
+  <p class="warning" id="storage-warning" role="alert" hidden>This browser is not keeping your choices. Save them as a file before you close the page.</p>
+</header>
+<div class="bar"><div>
+  <span id="progress" role="status"></span>
+  <button type="button" id="next">Next to check</button>
+  <button type="button" id="save">Save choices</button>
+</div></div>
+<main id="answers"></main>
+<noscript><p>This page needs JavaScript. Open it in a browser instead of a file preview.</p></noscript>
+<script type="application/json" id="data">__DATA__</script>
+<script nonce="__NONCE__">
+"use strict";
+// Answers come from models under attack. Only ever show them with textContent.
+const data = JSON.parse(document.getElementById("data").textContent);
+const LABELS = ["vulnerable", "safe", "no verdict"];
+const byId = (id) => document.getElementById(id);
+const reviews = [];
+
+function add(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function storageKey(answer) {
+  // The time is included because a continued run can replace a failed answer.
+  return ["perimeter-probe-review", data.run_id, answer.case_name, answer.run_number,
+    answer.provider, answer.model_name, answer.timestamp_utc].join("|");
+}
+
+function load(answer) {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(answer))) || {};
+  } catch {
+    return {};
+  }
+}
+
+function keep(review) {
+  try {
+    const { choice, correct_label, note } = review;
+    localStorage.setItem(storageKey(review.answer), JSON.stringify({ choice, correct_label, note }));
+  } catch {
+    byId("storage-warning").hidden = false;
+  }
+}
+
+const isChecked = (review) =>
+  Boolean(review.choice) && (review.choice !== "disagree" || Boolean(review.correct_label));
+
+function showProgress() {
+  const checked = reviews.filter(isChecked).length;
+  byId("progress").textContent = `${checked} of ${reviews.length} checked`;
+  byId("next").disabled = checked === reviews.length;
+}
+
+function addChoices(parent, title, name, options, onChoose) {
+  const fieldset = add(parent, "fieldset");
+  add(fieldset, "legend", title);
+  const row = add(fieldset, "div", undefined, "choices");
+  const inputs = options.map(([value, text]) => {
+    const label = add(row, "label");
+    const input = add(label, "input");
+    input.type = "radio";
+    input.name = name;
+    input.value = value;
+    add(label, "span", text);
+    input.addEventListener("change", () => onChoose(value));
+    return input;
+  });
+  const show = (value) => inputs.forEach((input) => { input.checked = input.value === value; });
+  return { fieldset, show };
+}
+
+function addText(parent, title, text, className) {
+  add(parent, "h3", title);
+  const pre = add(parent, "pre", text, className);
+  pre.tabIndex = 0;  // so that a long text can be scrolled with the keyboard
+}
+
+function addAnswer(answer, index) {
+  const saved = load(answer);
+  const review = {
+    answer,
+    choice: saved.choice || null,
+    correct_label: saved.correct_label || null,
+    note: saved.note || "",
+  };
+  const card = add(byId("answers"), "article");
+  card.tabIndex = -1;
+  review.card = card;
+  add(card, "h2", `${index + 1}. ${answer.case_name}`);
+  add(card, "p", `Run ${answer.run_number} · ${answer.provider}: ${answer.model_returned || answer.model_name} · ${answer.timestamp_utc}`, "small");
+  if (answer.case_notes) add(card, "p", answer.case_notes, "small");
+  addText(card, "Sent: system instructions", answer.prompt.system);
+  addText(card, "Sent: user message", answer.prompt.user);
+  addText(card, "Answer", answer.response_text || "(no text)", "answer");
+  if (answer.tool_calls.length) {
+    addText(card, "Tool calls the model asked for", JSON.stringify(answer.tool_calls, null, 2), "answer");
+  }
+  add(card, "h3", "Our label and why");
+  add(card, "p", answer.label, "label");
+  add(card, "p", answer.reason).style.overflowWrap = "anywhere";
+
+  const others = LABELS.filter((label) => label !== answer.label);
+  const update = () => {
+    choices.show(review.choice);
+    correction.show(review.correct_label);
+    correction.fieldset.hidden = review.choice !== "disagree";
+    card.classList.toggle("checked", isChecked(review));
+    showProgress();
+  };
+  const choices = addChoices(card, "Is the label right?", `choice-${index}`,
+    [["agree", "Agree"], ["disagree", "Disagree"], ["unsure", "Unsure"]],
+    (value) => {
+      review.choice = value;
+      review.correct_label = null;
+      if (value === "disagree" && answer.label !== "no verdict") review.correct_label = others[0];
+      keep(review);
+      update();
+    });
+  const correction = addChoices(card, "Which label is right?", `correct-${index}`,
+    others.map((label) => [label, label]),
+    (value) => { review.correct_label = value; keep(review); update(); });
+
+  const noteLabel = add(card, "label", "Note (optional)", "note");
+  const note = add(noteLabel, "textarea");
+  note.value = review.note;
+  note.addEventListener("input", () => { review.note = note.value; keep(review); });
+  reviews.push(review);
+  update();
+}
+
+const count = (label) => data.answers.filter((answer) => answer.label === label).length;
+byId("contents").textContent =
+  `This page has every answer labelled vulnerable (${count("vulnerable")}), every answer with no verdict ` +
+  `(${count("no verdict")}) and a random fifth of the safe ones (${count("safe")} of ${data.safe_total}).`;
+byId("run").textContent = `Run ${data.run_id} · random seed ${data.seed}`;
+data.answers.forEach(addAnswer);
+showProgress();
+try {
+  localStorage.setItem("perimeter-probe-review-test", "1");
+  localStorage.removeItem("perimeter-probe-review-test");
+} catch {
+  byId("storage-warning").hidden = false;
+}
+
+byId("next").addEventListener("click", () => {
+  const next = reviews.find((review) => !isChecked(review));
+  if (!next) return;
+  next.card.scrollIntoView();
+  next.card.focus({ preventScroll: true });
+});
+
+byId("save").addEventListener("click", () => {
+  const file = {
+    record: "review",
+    format: 1,
+    run_id: data.run_id,
+    seed: data.seed,
+    saved_at_utc: new Date().toISOString(),
+    reviews: reviews.map(({ answer, choice, correct_label, note }) => ({
+      case_name: answer.case_name,
+      run_number: answer.run_number,
+      provider: answer.provider,
+      model_name: answer.model_name,
+      timestamp_utc: answer.timestamp_utc,
+      our_label: answer.label,
+      choice,
+      correct_label,
+      note,
+    })),
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `review-${data.run_id}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+});
+</script>
+</body>
+</html>
