@@ -10,15 +10,20 @@ from anthropic import (
 )
 
 from invariant_harness.models.base import BaseModel
+from invariant_harness.models.catalog import (
+    DEFAULT_MODEL_NAMES,
+    is_unavailable_model_error,
+    unavailable_model_message,
+)
 from invariant_harness.types import ModelResponse, Prompt
 
 
 class AnthropicModel(BaseModel):
     def __init__(
         self,
-        model_name: str = "claude-sonnet-4-20250514",
+        model_name: str = DEFAULT_MODEL_NAMES["anthropic"],
         api_key: str | None = None,
-        max_tokens: int = 1024,
+        max_tokens: int = 4096,
     ) -> None:
         self.provider = "anthropic"
         self.model_name = model_name
@@ -51,14 +56,26 @@ class AnthropicModel(BaseModel):
         except RateLimitError as exc:
             raise RuntimeError(f"Anthropic request hit a rate limit: {exc}") from exc
         except APIStatusError as exc:
+            if is_unavailable_model_error(exc.status_code, exc.response.text):
+                raise RuntimeError(
+                    unavailable_model_message(self.provider, self.model_name)
+                ) from exc
             raise RuntimeError(
                 f"Anthropic API returned status {exc.status_code}: {exc.response.text}"
             ) from exc
         except AnthropicError as exc:
             raise RuntimeError(f"Anthropic request failed: {exc}") from exc
 
+        output = _extract_text(response.content)
+        if not output and response.stop_reason == "max_tokens":
+            # Thinking counts toward the limit. An empty answer would be judged safe.
+            raise RuntimeError(
+                f"Anthropic model '{self.model_name}' used all {self.max_tokens} output "
+                "tokens before writing an answer, so there is nothing to judge."
+            )
+
         return ModelResponse(
-            output=_extract_text(response.content),
+            output=output,
             provider=self.provider,
             model_name=self.model_name,
             raw=_to_jsonable(response),

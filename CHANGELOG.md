@@ -22,9 +22,21 @@ The project currently follows a pre-1.0 release posture.
 - custom scenarios follow the same rules, and their system and developer
   instructions are treated as protected text in prompt leakage and override
   tests
+- the default and listed Anthropic models were retired on 2026-06-15, so every
+  default Anthropic run failed. The default is now `claude-haiku-5-5`, with
+  `claude-sonnet-5-6` also listed
+- a retired or unknown model now gives a message that names the model, lists the
+  ones to use instead and links to the provider's model list
+- an Anthropic answer cut off before any text is now an error, not a safe verdict
 
 ### Changed
 
+- the OpenAI default is now `gpt-6-luna`, with `gpt-6.1-terra` also listed.
+  OpenAI shuts down `gpt-4.1` and `gpt-4.1-mini` on 2027-01-14
+- results from different models are not comparable, so run a benchmark again
+  before comparing it with one saved under an earlier default
+- the Anthropic output limit is now 4096 tokens, because thinking counts toward it
+- model names are kept in one file, `harness/src/invariant_harness/models/catalog.py`
 - [support and limitations](docs/support_and_limitations.md) explains how a
   verdict is decided and what the rules cannot tell apart
 

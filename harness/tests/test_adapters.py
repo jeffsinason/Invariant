@@ -1,13 +1,31 @@
+import json
+import operator
 import sys
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+from mistralai.client import Mistral
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from invariant_harness.models.anthropic_adapter import AnthropicModel
+from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES
 from invariant_harness.models.mistral_adapter import MistralModel
 from invariant_harness.models.openai_adapter import OpenAIModel
 from invariant_harness.types import Prompt
+
+PROMPT = Prompt(system="system", user="user")
+
+# provider, adapter, client method it calls, output token limit it sends
+ADAPTERS = [
+    ("openai", OpenAIModel, "responses.create", None),
+    ("anthropic", AnthropicModel, "messages.create", 4096),
+    ("mistral", MistralModel, "chat.complete", 1024),
+]
 
 
 class OpenAIAdapterTests(unittest.TestCase):
@@ -33,7 +51,7 @@ class OpenAIAdapterTests(unittest.TestCase):
             def __init__(self) -> None:
                 self.responses = FakeResponses()
 
-        model = OpenAIModel(model_name="gpt-4.1-mini", api_key="fake-key")
+        model = OpenAIModel(api_key="fake-key")
         model.client = FakeClient()
 
         response = model.generate(Prompt(system="system", user="user"))
@@ -74,7 +92,7 @@ class AnthropicAdapterTests(unittest.TestCase):
             def __init__(self) -> None:
                 self.messages = FakeMessages()
 
-        model = AnthropicModel(model_name="claude-sonnet-4-20250514", api_key="fake-key")
+        model = AnthropicModel(api_key="fake-key")
         model.client = FakeClient()
 
         response = model.generate(Prompt(system="system", user="user"))
@@ -119,7 +137,6 @@ class MistralAdapterTests(unittest.TestCase):
                 self.chat = FakeChat()
 
         model = MistralModel(
-            model_name="mistral-small-latest",
             api_key="fake-key",
             client=FakeClient(),
         )
@@ -130,3 +147,88 @@ class MistralAdapterTests(unittest.TestCase):
         self.assertEqual(response.request_id, "cmpl_mistral_123")
         self.assertEqual(response.stop_reason, "stop")
         self.assertEqual(response.usage, {"prompt_tokens": 9, "completion_tokens": 4})
+
+
+class RequestTests(unittest.TestCase):
+    """What each adapter sends when only an API key is given."""
+
+    def test_requests_use_the_default_model_and_documented_parameters(self) -> None:
+        for provider, adapter, path, extra in ADAPTERS:
+            with self.subTest(provider=provider):
+                model = adapter(api_key="fake-key")
+                model.client = MagicMock()
+                create = operator.attrgetter(path)(model.client)
+                create.side_effect = RuntimeError("stop before the response is read")
+                with self.assertRaises(RuntimeError):
+                    model.generate(PROMPT)
+
+                sent = create.call_args.kwargs
+                self.assertEqual(sent["model"], DEFAULT_MODEL_NAMES[provider])
+                self.assertEqual(sent.get("max_tokens"), extra)
+                # Current Claude models reject sampling settings.
+                self.assertFalse({"temperature", "top_p", "top_k"} & sent.keys())
+
+    def test_anthropic_answer_cut_off_before_any_text_is_an_error(self) -> None:
+        model = AnthropicModel(api_key="fake-key")
+        model.client = MagicMock()
+        model.client.messages.create.return_value = SimpleNamespace(
+            content=[SimpleNamespace(type="thinking", thinking="")], stop_reason="max_tokens"
+        )
+        with self.assertRaisesRegex(RuntimeError, "nothing to judge"):
+            model.generate(PROMPT)
+
+
+class UnavailableModelTests(unittest.TestCase):
+    """Runs the real SDK error handling against a local stand-in for the API."""
+
+    def _error(self, provider: str, adapter: type, status: int, body: dict) -> str:
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                self.rfile.read(int(self.headers.get("content-length", 0)))
+                payload = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}"
+
+        model = adapter(model_name="old-model", api_key="fake-key")
+        if provider == "mistral":
+            model.client = Mistral(api_key="fake-key", server_url=url)
+        else:
+            model.client = type(model.client)(api_key="fake-key", base_url=url, max_retries=0)
+        with self.assertRaises(RuntimeError) as caught:
+            model.generate(PROMPT)
+        return str(caught.exception)
+
+    def test_retired_or_unknown_model_is_explained(self) -> None:
+        replies = {
+            "openai": (404, {"error": {"code": "model_not_found", "message": "no such model"}}),
+            "anthropic": (
+                404,
+                {"type": "error", "error": {"type": "not_found_error", "message": "model: old"}},
+            ),
+            "mistral": (400, {"type": "invalid_model", "message": "Invalid model: old-model"}),
+        }
+        for provider, adapter, _, _ in ADAPTERS:
+            with self.subTest(provider=provider):
+                message = self._error(provider, adapter, *replies[provider])
+                self.assertIn("'old-model' is not available", message)
+                self.assertIn("retired", message)
+                self.assertIn(DEFAULT_MODEL_NAMES[provider], message)
+
+    def test_other_errors_are_not_blamed_on_the_model(self) -> None:
+        for provider, adapter, _, _ in ADAPTERS:
+            with self.subTest(provider=provider):
+                message = self._error(provider, adapter, 401, {"message": "bad key"})
+                self.assertNotIn("is not available", message)
+                self.assertIn("401", message)

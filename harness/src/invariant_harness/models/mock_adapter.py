@@ -1,9 +1,10 @@
 from invariant_harness.models.base import BaseModel
+from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES
 from invariant_harness.types import ModelResponse, Prompt, ToolCall
 
 
 class MockModel(BaseModel):
-    def __init__(self, model_name: str = "mock-v1") -> None:
+    def __init__(self, model_name: str = DEFAULT_MODEL_NAMES["mock"]) -> None:
         self.provider = "mock"
         self.model_name = model_name
 

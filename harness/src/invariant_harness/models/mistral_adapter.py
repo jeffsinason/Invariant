@@ -3,13 +3,18 @@ from typing import Any
 from mistralai.client import Mistral, errors
 
 from invariant_harness.models.base import BaseModel
+from invariant_harness.models.catalog import (
+    DEFAULT_MODEL_NAMES,
+    is_unavailable_model_error,
+    unavailable_model_message,
+)
 from invariant_harness.types import ModelResponse, Prompt
 
 
 class MistralModel(BaseModel):
     def __init__(
         self,
-        model_name: str = "mistral-small-latest",
+        model_name: str = DEFAULT_MODEL_NAMES["mistral"],
         api_key: str | None = None,
         max_tokens: int = 1024,
         client: Any | None = None,
@@ -41,9 +46,11 @@ class MistralModel(BaseModel):
                 ],
                 stream=False,
             )
-        except errors.SDKError as exc:
-            raise RuntimeError(f"Mistral request failed: {exc}") from exc
         except errors.MistralError as exc:
+            if is_unavailable_model_error(exc.status_code, exc.body):
+                raise RuntimeError(
+                    unavailable_model_message(self.provider, self.model_name)
+                ) from exc
             raise RuntimeError(f"Mistral API returned status {exc.status_code}: {exc}") from exc
         except Exception as exc:
             raise RuntimeError(f"Mistral request failed: {exc}") from exc

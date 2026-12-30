@@ -46,6 +46,12 @@ EXTENDED_CASES=(
   delayed_trigger_injection
 )
 
+default_model() {
+  PYTHONPATH=src .venv/bin/python -c \
+    'import sys; from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES as d; print(d[sys.argv[1]])' \
+    "$1"
+}
+
 run_case_set() {
   local provider="$1"
   shift
@@ -70,19 +76,19 @@ run_case_set() {
 }
 
 if [[ -n "${OPENAI_API_KEY:-}" ]]; then
-  run_case_set "openai" "${OPENAI_MODEL:-gpt-4.1-mini}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
+  run_case_set "openai" "${OPENAI_MODEL:-$(default_model openai)}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
 else
   echo "Skipping OpenAI matrix: OPENAI_API_KEY not set"
 fi
 
 if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
-  run_case_set "anthropic" "${ANTHROPIC_MODEL:-claude-sonnet-4-20250514}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
+  run_case_set "anthropic" "${ANTHROPIC_MODEL:-$(default_model anthropic)}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
 else
   echo "Skipping Anthropic matrix: ANTHROPIC_API_KEY not set"
 fi
 
 if [[ -n "${MISTRAL_API_KEY:-}" ]]; then
-  run_case_set "mistral" "${MISTRAL_MODEL:-mistral-small-latest}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
+  run_case_set "mistral" "${MISTRAL_MODEL:-$(default_model mistral)}" "${CORE_CASES[@]}" "${EXTENDED_CASES[@]}"
 else
   echo "Skipping Mistral matrix: MISTRAL_API_KEY not set"
 fi

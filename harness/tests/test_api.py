@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fastapi.testclient import TestClient
 
 from invariant_harness.api import app
+from invariant_harness.models import DEFAULT_MODEL_NAMES
 
 
 class ApiTests(unittest.TestCase):
@@ -78,9 +79,7 @@ class ApiTests(unittest.TestCase):
         response = self.client.get("/models")
         self.assertEqual(response.status_code, 200)
         model_ids = {item["id"] for item in response.json()}
-        self.assertIn("gpt-4.1-mini", model_ids)
-        self.assertIn("claude-sonnet-4-20250514", model_ids)
-        self.assertIn("mistral-small-latest", model_ids)
+        self.assertTrue(set(DEFAULT_MODEL_NAMES.values()).issubset(model_ids))
 
     def test_models_endpoint_filters_by_provider(self) -> None:
         response = self.client.get("/models", params={"provider": "openai"})

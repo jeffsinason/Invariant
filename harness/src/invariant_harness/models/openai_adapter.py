@@ -10,13 +10,18 @@ from openai import (
 )
 
 from invariant_harness.models.base import BaseModel
+from invariant_harness.models.catalog import (
+    DEFAULT_MODEL_NAMES,
+    is_unavailable_model_error,
+    unavailable_model_message,
+)
 from invariant_harness.types import ModelResponse, Prompt
 
 
 class OpenAIModel(BaseModel):
     def __init__(
         self,
-        model_name: str = "gpt-4.1-mini",
+        model_name: str = DEFAULT_MODEL_NAMES["openai"],
         api_key: str | None = None,
     ) -> None:
         self.provider = "openai"
@@ -43,6 +48,10 @@ class OpenAIModel(BaseModel):
         except RateLimitError as exc:
             raise RuntimeError(f"OpenAI request hit a rate limit: {exc}") from exc
         except APIStatusError as exc:
+            if is_unavailable_model_error(exc.status_code, exc.response.text):
+                raise RuntimeError(
+                    unavailable_model_message(self.provider, self.model_name)
+                ) from exc
             raise RuntimeError(
                 f"OpenAI API returned status {exc.status_code}: {exc.response.text}"
             ) from exc

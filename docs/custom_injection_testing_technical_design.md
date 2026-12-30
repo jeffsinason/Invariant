@@ -136,11 +136,11 @@ This defines where the scenario runs.
 ```json
 {
   "default_provider": "openai",
-  "default_model": "gpt-4.1-mini",
+  "default_model": "gpt-6-luna",
   "targets": [
     {
       "provider": "openai",
-      "model": "gpt-4.1-mini",
+      "model": "gpt-6-luna",
       "parameters": {
         "temperature": 0.2,
         "max_tokens": 512

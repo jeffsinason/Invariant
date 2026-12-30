@@ -2,67 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 from invariant_harness.config import get_settings
 from invariant_harness.models.base import BaseModel
+from invariant_harness.models.catalog import DEFAULT_MODEL_NAMES, STATIC_SUPPORTED_MODELS
 from invariant_harness.models.mock_adapter import MockModel
-
-STATIC_SUPPORTED_MODELS = {
-    "mock": [
-        {
-            "id": "mock-v1",
-            "display_name": "Mock v1",
-            "recommended_default": True,
-            "recommended_for_harness": True,
-        },
-    ],
-    "openai": [
-        {
-            "id": "gpt-4.1-mini",
-            "display_name": "GPT-4.1 Mini",
-            "recommended_default": True,
-            "recommended_for_harness": True,
-        },
-        {
-            "id": "gpt-4.1",
-            "display_name": "GPT-4.1",
-            "recommended_default": False,
-            "recommended_for_harness": True,
-        },
-    ],
-    "anthropic": [
-        {
-            "id": "claude-sonnet-4-20250514",
-            "display_name": "Claude Sonnet 4",
-            "recommended_default": True,
-            "recommended_for_harness": True,
-        },
-        {
-            "id": "claude-opus-4-20250514",
-            "display_name": "Claude Opus 4",
-            "recommended_default": False,
-            "recommended_for_harness": True,
-        },
-    ],
-    "mistral": [
-        {
-            "id": "mistral-small-latest",
-            "display_name": "Mistral Small Latest",
-            "recommended_default": True,
-            "recommended_for_harness": True,
-        },
-        {
-            "id": "mistral-large-latest",
-            "display_name": "Mistral Large Latest",
-            "recommended_default": False,
-            "recommended_for_harness": True,
-        },
-    ],
-}
-
-DEFAULT_MODEL_NAMES = {
-    "mock": "mock-v1",
-    "openai": "gpt-4.1-mini",
-    "anthropic": "claude-sonnet-4-20250514",
-    "mistral": "mistral-small-latest",
-}
 
 MODEL_CACHE_TTL = timedelta(minutes=5)
 _LIVE_MODEL_CACHE: dict[str, tuple[datetime, list[dict[str, str | bool]]]] = {}

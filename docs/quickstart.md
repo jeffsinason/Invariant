@@ -231,6 +231,13 @@ Check:
 - the API was restarted after editing `.env`
 - the selected model belongs to that provider
 
+### A model is not available
+
+Providers retire models. If a run reports that a model is not available, choose
+one of the models named in the message, or clear `MODEL_NAME` in `harness/.env`
+to use the default. The defaults are in
+[`catalog.py`](../harness/src/invariant_harness/models/catalog.py).
+
 ### A model list looks incomplete
 
 By default the UI shows recommended harness models.

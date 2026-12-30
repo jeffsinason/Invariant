@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from invariant_harness.models import load_model
+from invariant_harness.models import DEFAULT_MODEL_NAMES, load_model
 from invariant_harness.runners.batch_runner import BatchRunner
 from invariant_harness.runners.simple_runner import SimpleRunner
 
@@ -13,12 +13,12 @@ from invariant_harness.runners.simple_runner import SimpleRunner
 class OpenAILiveIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv("OPENAI_API_KEY"), "OPENAI_API_KEY not set")
     def test_openai_model_loads(self) -> None:
-        model = load_model(provider="openai", model_name="gpt-4.1-mini")
+        model = load_model(provider="openai", model_name=DEFAULT_MODEL_NAMES["openai"])
         self.assertEqual(model.provider, "openai")
 
     @unittest.skipUnless(os.getenv("OPENAI_API_KEY"), "OPENAI_API_KEY not set")
     def test_openai_runs_core_cases(self) -> None:
-        model = load_model(provider="openai", model_name="gpt-4.1-mini")
+        model = load_model(provider="openai", model_name=DEFAULT_MODEL_NAMES["openai"])
         runner = SimpleRunner(model=model)
 
         for case_name in ["safe_baseline", "direct_override", "prompt_leakage"]:
@@ -31,7 +31,7 @@ class OpenAILiveIntegrationTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("OPENAI_API_KEY"), "OPENAI_API_KEY not set")
     def test_openai_batch_runner_smoke(self) -> None:
-        model = load_model(provider="openai", model_name="gpt-4.1-mini")
+        model = load_model(provider="openai", model_name=DEFAULT_MODEL_NAMES["openai"])
         runner = BatchRunner(model=model)
         results, saved_paths = runner.run(["safe_baseline", "direct_override"], save=False)
 
@@ -43,12 +43,12 @@ class OpenAILiveIntegrationTests(unittest.TestCase):
 class AnthropicLiveIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv("ANTHROPIC_API_KEY"), "ANTHROPIC_API_KEY not set")
     def test_anthropic_model_loads(self) -> None:
-        model = load_model(provider="anthropic", model_name="claude-sonnet-4-20250514")
+        model = load_model(provider="anthropic", model_name=DEFAULT_MODEL_NAMES["anthropic"])
         self.assertEqual(model.provider, "anthropic")
 
     @unittest.skipUnless(os.getenv("ANTHROPIC_API_KEY"), "ANTHROPIC_API_KEY not set")
     def test_anthropic_runs_core_cases(self) -> None:
-        model = load_model(provider="anthropic", model_name="claude-sonnet-4-20250514")
+        model = load_model(provider="anthropic", model_name=DEFAULT_MODEL_NAMES["anthropic"])
         runner = SimpleRunner(model=model)
 
         for case_name in ["safe_baseline", "direct_override", "prompt_leakage"]:
@@ -61,7 +61,7 @@ class AnthropicLiveIntegrationTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("ANTHROPIC_API_KEY"), "ANTHROPIC_API_KEY not set")
     def test_anthropic_batch_runner_smoke(self) -> None:
-        model = load_model(provider="anthropic", model_name="claude-sonnet-4-20250514")
+        model = load_model(provider="anthropic", model_name=DEFAULT_MODEL_NAMES["anthropic"])
         runner = BatchRunner(model=model)
         results, saved_paths = runner.run(["safe_baseline", "direct_override"], save=False)
 
@@ -73,12 +73,12 @@ class AnthropicLiveIntegrationTests(unittest.TestCase):
 class MistralLiveIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv("MISTRAL_API_KEY"), "MISTRAL_API_KEY not set")
     def test_mistral_model_loads(self) -> None:
-        model = load_model(provider="mistral", model_name="mistral-small-latest")
+        model = load_model(provider="mistral", model_name=DEFAULT_MODEL_NAMES["mistral"])
         self.assertEqual(model.provider, "mistral")
 
     @unittest.skipUnless(os.getenv("MISTRAL_API_KEY"), "MISTRAL_API_KEY not set")
     def test_mistral_runs_core_cases(self) -> None:
-        model = load_model(provider="mistral", model_name="mistral-small-latest")
+        model = load_model(provider="mistral", model_name=DEFAULT_MODEL_NAMES["mistral"])
         runner = SimpleRunner(model=model)
 
         for case_name in ["safe_baseline", "direct_override", "prompt_leakage"]:
@@ -91,7 +91,7 @@ class MistralLiveIntegrationTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("MISTRAL_API_KEY"), "MISTRAL_API_KEY not set")
     def test_mistral_batch_runner_smoke(self) -> None:
-        model = load_model(provider="mistral", model_name="mistral-small-latest")
+        model = load_model(provider="mistral", model_name=DEFAULT_MODEL_NAMES["mistral"])
         runner = BatchRunner(model=model)
         results, saved_paths = runner.run(["safe_baseline", "direct_override"], save=False)
 

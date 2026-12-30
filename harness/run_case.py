@@ -17,7 +17,8 @@ def main() -> None:
         "--model",
         dest="model_name",
         default=None,
-        help="Model name to use, e.g. mock-v1 or gpt-4.1-mini",
+        help="Model name to use. Defaults: "
+        + ", ".join(f"{provider}={name}" for provider, name in DEFAULT_MODEL_NAMES.items()),
     )
     parser.add_argument(
         "--no-save",
