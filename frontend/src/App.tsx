@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, Fragment, ReactNode, useEffect, useMemo, useState } from "react";
 
 import {
   createCustomTest,
@@ -889,6 +889,20 @@ function ComparisonTable({
   );
 }
 
+/** Lets a long case name wrap after an underscore. The copied text stays the same. */
+function CaseName({ name }: { name: string }) {
+  return (
+    <>
+      {name.split(/(?<=_)/).map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <wbr /> : null}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function BenchmarkRowsTable({ rows, showFamily = false }: { rows: BenchmarkResultRow[]; showFamily?: boolean }) {
   return (
     <div className="table-wrap">
@@ -905,10 +919,10 @@ function BenchmarkRowsTable({ rows, showFamily = false }: { rows: BenchmarkResul
         <tbody>
           {rows.map((item) => (
             <tr key={`${item.case_name}-${item.timestamp_utc}`}>
-              <td>{item.case_name}</td>
+              <td><CaseName name={item.case_name} /></td>
               {showFamily ? <td>{classifyCaseFamily(item.case_name)}</td> : null}
               <td><StatusPill tone={verdictTone(item)}>{verdictText(item)}</StatusPill></td>
-              <td><StatusPill tone={responseClassTone(item)}>{responseClassText(item)}</StatusPill></td>
+              <td className="wrapping-label"><StatusPill tone={responseClassTone(item)}>{responseClassText(item)}</StatusPill></td>
               <td>{item.tool_call_count}</td>
             </tr>
           ))}

@@ -12,8 +12,8 @@ Claude and Mistral models were tested live with this version. OpenAI models are
 supported but haven't been tested live with it yet.
 
 The live test was small: one test question to `claude-haiku-5-5` and one to
-`mistral-small-latest`. No other model was tested live with
-this version.
+`mistral-small-latest`. No other model was tested live with this
+version.
 
 **Latest release:** `0.1.1-alpha` (December 2026). The [changelog](CHANGELOG.md)
 lists what changed. Changes made after a release are listed there under

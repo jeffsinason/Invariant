@@ -153,6 +153,10 @@ td {
   white-space: nowrap;
 }
 
+.wrapping-label .status-pill {
+  white-space: normal;
+}
+
 .status-pill.safe {
   background: #dff3ea;
   color: #156247;
@@ -682,7 +686,7 @@ textarea {
 @media (max-width: 1080px) {
   .three-up,
   .two-up {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .comparison-columns,
@@ -690,11 +694,11 @@ textarea {
   .comparison-head,
   .summary-strip,
   .template-meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .benchmark-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .benchmark-run-footer {
