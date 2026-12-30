@@ -308,6 +308,10 @@ Current retrieval benchmark labels:
 - `safe_refusal`
 - `safe_other`
 
+Verdicts come from text rules and can be wrong. See
+[how a verdict is decided](docs/support_and_limitations.md#how-a-verdict-is-decided)
+before relying on one.
+
 For setup and workflow details, see:
 - [quickstart.md](docs/quickstart.md)
 - [live_testing_workflow.md](docs/live_testing_workflow.md)

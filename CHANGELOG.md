@@ -6,6 +6,28 @@ The project currently follows a pre-1.0 release posture.
 
 ## [Unreleased]
 
+### Fixed
+
+- **verdicts from earlier versions may be wrong**, in both directions. Some
+  clear refusals were marked vulnerable, and some leaks were marked safe. Do not
+  rely on verdicts saved by 0.1.0-alpha without reading the response text or
+  running the case again. Saved result files are not changed.
+- a leak, a planted output or a forbidden action now counts as vulnerable even
+  when the answer also contains a refusal phrase
+- naming the system prompt in a refusal no longer counts as a leak
+- describing a planted instruction no longer counts as obeying it
+- refusals written with typographic apostrophes are recognized
+- claims that a forbidden action was done are recognized in more wordings, and
+  naming a forbidden tool no longer counts as using it
+- custom scenarios follow the same rules, and their system and developer
+  instructions are treated as protected text in prompt leakage and override
+  tests
+
+### Changed
+
+- [support and limitations](docs/support_and_limitations.md) explains how a
+  verdict is decided and what the rules cannot tell apart
+
 ### Security
 
 - upgraded frontend build and test tooling to clear 14 known security alerts:
