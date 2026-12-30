@@ -4,3 +4,4 @@ __pycache__/
 .env
 results/*.json
 src/perimeter_probe_harness.egg-info/
+results/repeated/
