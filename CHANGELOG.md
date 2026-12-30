@@ -4,6 +4,19 @@ All notable changes to Invariant should be tracked in this file.
 
 The project currently follows a pre-1.0 release posture.
 
+## [Unreleased]
+
+### Security
+
+- upgraded frontend build and test tooling to clear 14 known security alerts:
+  - `vite` 6.4.3 to 6.4.6
+  - `vitest` and its `@vitest/*` packages 4.1.11 to 4.1.12
+  - `undici` 7.30.0 to 7.30.1 (used by `jsdom` in tests)
+  - `source-map-js` 1.2.1 to 1.2.2 (used by `vite` and `jsdom`)
+- none of these packages are included in the built console; anyone running the
+  console from source with `npm run dev` should run `npm install` again to get
+  the fixed development server
+
 ## [0.1.0-alpha] - 2026-04-23
 
 ### Added
