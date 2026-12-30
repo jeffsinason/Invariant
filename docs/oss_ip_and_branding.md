@@ -1,4 +1,4 @@
-# OSS, IP, and Branding Notes
+# License and Branding Notes
 
 ## Purpose
 
@@ -12,11 +12,7 @@ Invariant is released under the Apache License 2.0.
 That means the software in this repository is intended to be distributed and
 used as open source software under the terms of that license.
 
-## Intellectual Property Position
-
-EchoForgeX may own intellectual property, including patents, related to the
-broader framework, methods, architecture, and future commercial implementations
-connected to this work.
+## Purpose of the Release
 
 The purpose of the open source release is:
 - to distribute the testing harness and operator console openly
@@ -24,16 +20,14 @@ The purpose of the open source release is:
 
 The release does not include a product that blocks attacks.
 
-The open source release is not intended as a patent enforcement vehicle against
-normal use of this repository under its license.
-
 ## Branding and Trademarks
 
 `Invariant` and `EchoForgeX` are project and brand identifiers associated with
 this work.
 
-The Apache License 2.0 does not grant trademark rights beyond reasonable and
-customary use in describing the origin of the work.
+The Apache License 2.0 covers the code. It does not license the Invariant or
+EchoForgeX names or logos, except for reasonable and customary use in describing
+the origin of the work.
 
 That means:
 - you may refer to the project factually
@@ -47,7 +41,7 @@ For public users, the practical message is:
 
 - the repository is open source software
 - the code may be used under Apache-2.0
-- EchoForgeX retains its brand identity
+- the names and logos are not licensed with the code
 
 This note is explanatory only. The `LICENSE` file controls the software license
 terms.

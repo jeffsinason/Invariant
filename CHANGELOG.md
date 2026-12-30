@@ -42,6 +42,10 @@ The project currently follows a pre-1.0 release posture.
 
 ### Changed
 
+- removed a statement about patents and future commercial versions from the
+  [license and branding note](docs/oss_ip_and_branding.md), because it does not
+  apply to this project. The note now says plainly that Apache-2.0 covers the code and does not license the
+  names or logos. The `LICENSE` file is unchanged
 - the README and docs now describe Invariant as a small test harness for
   learning. They no longer call it a security framework or promise a prevention
   framework, and the README states the limits of the scoring

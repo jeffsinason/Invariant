@@ -72,14 +72,14 @@ See:
 
 ---
 
-## OSS, IP, and Branding
+## Open Source and Branding
 
 Invariant is an EchoForgeX project released as open source software.
 
 This repository contains the test harness and its browser console. It does not
 contain an attack prevention product.
 
-For a short explanation of the OSS, IP, and branding posture, see:
+For a short explanation of the license and branding, see:
 - [oss_ip_and_branding.md](docs/oss_ip_and_branding.md)
 
 For repository governance and reporting, see:
