@@ -355,7 +355,7 @@ The front-end does not block attacks. Its role is to accelerate:
 - operator feedback
 - evidence review by both technical and non-technical users
 
-Defenses against prompt injection are not part of the front-end or the harness.
+Protection against prompt injection is planned and not built. It is not part of the front-end or the harness today.
 
 ## Recommendation
 

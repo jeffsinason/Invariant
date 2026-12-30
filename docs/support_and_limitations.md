@@ -139,6 +139,9 @@ Invariant sends test prompts to a model, saves the answers and marks them with
 text rules. It does not filter input, check output or stop tool calls in your
 application. Running it does not make an application safer by itself.
 
+Protection against these attacks is planned and not built. See the
+[Roadmap](../README.md#roadmap).
+
 ## Support Expectations
 
 Support for the OSS release is currently:

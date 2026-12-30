@@ -18,7 +18,8 @@ The purpose of the open source release is:
 - to distribute the testing harness and operator console openly
 - to help people learn how prompt injection works by testing it
 
-The release does not include a product that blocks attacks.
+The release does not include a product that blocks attacks. Protection against
+attacks is planned and not built.
 
 ## Branding and Trademarks
 

@@ -20,7 +20,8 @@ Invariant should be released publicly first as:
 
 - an **open source technical preview / alpha**
 - positioned as an **EchoForgeX project**
-- framed as a **small test harness for learning**, which does not block attacks
+- framed as a **small test harness for learning**, which does not block attacks;
+  protection is planned and not built
 
 It should not be presented yet as:
 - a polished end-user consumer product
@@ -30,8 +31,9 @@ It should not be presented yet as:
 The public offer should be honest about what it is:
 
 **Invariant is a small, open source test harness for learning how prompt
-injection works and trying it against AI models. It is an alpha. It does not
-block attacks.**
+injection works and trying it against AI models. It is an alpha. Today it only
+tests. Protection against those attacks is planned, but it is not built, so
+Invariant does not block attacks now.**
 
 ## Deliverable Definition
 
@@ -44,8 +46,8 @@ The public deliverable is ready when an outside technical user can:
 5. author and run a custom injection test
 6. interpret the result correctly using the included documentation
 7. understand the boundaries of the current release
-8. understand that this is an EchoForgeX project and that it does not block
-   attacks
+8. understand that this is an EchoForgeX project, that it does not block attacks
+   and that protection is planned, not built
 
 ## What Must Be Delivered
 
@@ -123,6 +125,7 @@ The public release needs a documentation set that covers:
 The project should visibly communicate:
 - that Invariant is an EchoForgeX project
 - that the release is a test harness and does not block attacks
+- that protection against attacks is planned and not built
 
 ## Required Release Hardening Workstreams
 
@@ -212,7 +215,7 @@ testing, and what is still future-facing.
 
 The repo, docs, and product framing make a coherent technical argument for why
 the tool exists, and are clear that it tests for prompt injection and does not
-prevent it.
+prevent it. Protection is described only as planned.
 
 ## Public Release Checklist
 
@@ -319,8 +322,8 @@ Current release-hygiene assets:
 ### I. EchoForgeX linkage
 
 - [ ] make the EchoForgeX relationship explicit in README and docs
-- [ ] state that the release does not block attacks and does not promise a later
-  version that will
+- [ ] state that the release does not block attacks, and that protection is
+  planned and not built, with no date and no promise
 
 ## Release Decision Tiers
 

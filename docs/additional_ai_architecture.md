@@ -1,21 +1,21 @@
 # Additional AI Architecture
 
 > **Status:** this is a planning document. Invariant today is a small alpha test
-> harness. It does not block attacks. The defenses described below are not built,
-> and this document does not promise that they will be.
+> harness. It does not block attacks. The defenses described below are planned and
+> not built. There is no date for them, and this document does not promise them.
 
 ## Purpose
 
-This document explains how additional AI systems and models could be added to Invariant, and what a separate defensive layer could look like.
+This document explains how additional AI systems and models could be added to Invariant, and what the planned defensive layer could look like.
 
-Invariant is an EchoForgeX project. Today it only tests model behavior.
+Invariant is an EchoForgeX project. Today it only tests model behavior. Protection against the attacks it tests is planned and not built.
 
 ## Why This Matters
 
 As the project grows, "additional AI" can mean different things:
 - more providers under test
 - more AI components inside the system being protected
-- more AI components used inside a defensive layer, if one were built
+- more AI components used inside the planned defensive layer
 
 Those roles should be kept distinct.
 
@@ -52,7 +52,7 @@ This is the direct continuation of the current OpenAI and Anthropic integration 
 
 ### 2. AI Inside the Protected System
 
-In this mode, additional AI refers to the actual AI-powered application that Invariant is trying to evaluate or protect.
+In this mode, additional AI refers to the actual AI-powered application that a later version could test, or that the planned defensive layer would protect.
 
 Examples:
 - a RAG assistant
@@ -72,7 +72,7 @@ A later version could test these systems as composed architectures rather than o
 
 ### 3. AI Used in the Security Control Plane
 
-In this mode, additional AI would be part of a defensive layer. Invariant has no such layer.
+In this mode, additional AI would be part of the planned defensive layer. Invariant has no such layer today.
 
 Examples:
 - risk classification models
@@ -116,7 +116,7 @@ Examples:
 
 ### Control-Plane AI Components
 
-These would be optional AI systems inside a defensive layer.
+These would be optional AI systems inside the planned defensive layer.
 
 Examples:
 - risk classifier
@@ -166,7 +166,7 @@ This preserves the clarity of the current harness and makes the benchmark suite 
 
 ## Medium-Term Recommendation
 
-If a defensive layer were built, additional AI could be used in its control plane for:
+In the planned defensive layer, additional AI could be used in the control plane for:
 - classification
 - validation
 - content screening
@@ -180,7 +180,7 @@ Possible steps, in order:
 
 1. benchmark individual providers
 2. benchmark composed AI systems
-3. explore controls for trust boundaries across those systems
+3. add the planned controls for trust boundaries across those systems
 
 Only the first step exists today.
 

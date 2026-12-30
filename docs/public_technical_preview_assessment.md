@@ -123,7 +123,8 @@ Evidence:
 
 Evidence:
 - README and docs consistently frame Invariant as an EchoForgeX project
-- README and docs state that the release does not block attacks
+- README and docs state that the release does not block attacks, and that
+  protection is planned and not built
 
 ## Hardening Workstream Assessment
 
@@ -208,7 +209,8 @@ advisories can appear at any time, so run it again before each release.
 
 ### 3. Alpha expectation risk
 
-Some users may think that Invariant blocks attacks. It only tests for them.
+Some users may think that Invariant blocks attacks. Today it only tests for them.
+Protection is planned and not built.
 
 This is a messaging risk and should be managed in the release announcement.
 
@@ -233,7 +235,8 @@ These are the tasks I would still recommend before announcing publicly:
 That means:
 - do not hold the release for major new feature work
 - do not bundle provider expansion into this release decision
-- do not describe the release as something that prevents attacks
+- do not describe the release as something that prevents attacks; protection may
+  be mentioned only as planned and not built
 
 The product is already coherent enough to support:
 - public visibility

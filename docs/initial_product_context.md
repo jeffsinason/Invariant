@@ -7,7 +7,8 @@
 
 > **Status:** this is the original project brief, kept for background. Invariant
 > today is a small alpha test harness for learning about prompt injection. It does
-> not block attacks and it is not an industry standard.
+> not block attacks and it is not an industry standard. Protection against the
+> attacks it tests is planned and not built.
 
 ---
 
@@ -52,7 +53,7 @@ This project has **two phases**:
 
 The current scoring is not reliable enough to publish results or rank models.
 
-Invariant does not enforce trust boundaries. System-level controls are discussed as an idea in the whitepaper and are not built.
+Invariant does not enforce trust boundaries today. System-level controls that would do so are planned and not built. The whitepaper outlines the design.
 
 ---
 

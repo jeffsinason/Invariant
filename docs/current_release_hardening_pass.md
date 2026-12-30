@@ -25,7 +25,8 @@ to:
 
 1. prefer clarity over new surface area
 2. fix real first-run and public-repo gaps first
-3. describe only what the release does; it does not block attacks
+3. describe what the release does today, and label anything else as planned; it
+   does not block attacks
 4. keep the current release centered on:
    - harness
    - operator console

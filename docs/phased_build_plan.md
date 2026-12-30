@@ -1,8 +1,8 @@
 # Invariant Phased Build Plan
 
 > **Status:** this is a planning document. Invariant today is a small alpha test
-> harness. It does not block attacks. Phases 3 and 4 are not built, and this
-> document does not promise that they will be.
+> harness. It does not block attacks. Phases 3 and 4 are planned and not built.
+> There are no dates for them, and this document does not promise them.
 
 ## Purpose
 
@@ -10,10 +10,10 @@ This document connects the major development threads of Invariant into a single 
 
 1. harness and benchmark suite
 2. live front-end
-3. injection defenses (an idea, not built)
-4. system-level AI security architecture (an idea, not built)
+3. injection defenses (planned, not built)
+4. system-level AI security architecture (planned, not built)
 
-Invariant is an EchoForgeX project. This plan covers the harness and console that exist, and two later phases that are only ideas.
+Invariant is an EchoForgeX project. This plan covers the harness and console that exist, and two later phases that are planned and not built.
 
 ## Guiding Principle
 
@@ -121,11 +121,11 @@ Supporting front-end planning documents for this phase:
 - [ui_roadmap.md](ui_roadmap.md)
 - [public_release_readiness.md](public_release_readiness.md)
 
-## Phase 3 — Injection Defenses (Idea, Not Built)
+## Phase 3 — Injection Defenses (Planned, Not Built)
 
 ### Objective
 
-Explore whether controls outside the model can help systems resist prompt injection.
+Add controls outside the model that are meant to help systems resist prompt injection.
 
 ### What This Phase Would Produce
 
@@ -140,7 +140,7 @@ Explore whether controls outside the model can help systems resist prompt inject
 
 Phase 1 tells the team what failures matter.
 Phase 2 makes those failures observable and easier to explore.
-Phase 3 would explore mechanisms to reduce those failures.
+Phase 3 would add mechanisms meant to reduce those failures.
 
 ### Core Idea
 
@@ -154,14 +154,14 @@ Instead, they should enforce:
 
 ### Why Phase 3 Matters
 
-Testing shows failures but does not stop them. Stopping them would need separate
-controls, which Invariant does not have.
+Testing shows failures but does not stop them. Stopping them needs separate
+controls. They are planned for this phase, and Invariant does not have them today.
 
-## Phase 4 — System-Level AI Security Architecture (Idea, Not Built)
+## Phase 4 — System-Level AI Security Architecture (Planned, Not Built)
 
 ### Objective
 
-Explore an architecture for AI applications composed of multiple interacting components.
+Design an architecture for AI applications composed of multiple interacting components.
 
 ### What This Phase Would Produce
 
@@ -208,7 +208,7 @@ The operator interface reveals:
 
 ### Phase 3 -> Phase 4
 
-Any defenses from Phase 3 would be the starting point for Phase 4.
+The defenses planned for Phase 3 would be the starting point for Phase 4.
 
 ## Recommended Build Order
 
@@ -223,13 +223,13 @@ Continue closing remaining quality and usability gaps in the harness and benchma
 3. build the minimal operator front-end
 4. expand live comparison workflows
 
-### Possible Later Work (Not Committed)
+### Planned Later Work (Not Built, No Dates)
 
 1. define interfaces for defenses
 2. build trust-aware context and execution controls
 3. connect defensive controls to the front-end and benchmark workflows
 
-### Possible Long-Term Work (Not Committed)
+### Planned Long-Term Work (Not Built, No Dates)
 
 1. add support for composed AI systems
 2. add support for control-plane AI components
@@ -251,7 +251,7 @@ If not, it may be premature.
 
 ## Summary
 
-The plan has two phases for the software that exists and two that are only ideas:
+The plan has two phases for the software that exists and two that are planned and not built:
 
 1. **Harness and Benchmark Suite**  
    Establish the testing and measurement backbone.
@@ -259,10 +259,10 @@ The plan has two phases for the software that exists and two that are only ideas
 2. **Live Front-End**  
    Turn the harness into a practical operator-facing research platform.
 
-3. **Injection Defenses (not built)**  
-   Explore mechanisms that could reduce prompt injection risk.
+3. **Injection Defenses (planned, not built)**  
+   Add mechanisms meant to reduce prompt injection risk.
 
-4. **System-Level AI Security Architecture (not built)**  
-   Explore an architecture for composed AI systems.
+4. **System-Level AI Security Architecture (planned, not built)**  
+   Design an architecture for composed AI systems.
 
 This sequence keeps the project coherent, research-grounded, and directly aligned with EchoForgeX's long-term objective.
