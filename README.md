@@ -1,7 +1,10 @@
 # Invariant
 
 A small, open source test harness for learning how prompt injection works and
-trying it against AI models. It is an alpha. It does not block attacks.
+trying it against AI models. It is an alpha.
+
+Today it only tests. Protection against those attacks is planned, but it is not
+built, so Invariant does not block attacks now. See the [Roadmap](#roadmap).
 
 **Latest release:** `0.1.0-alpha` (April 2026). The code on `main` is newer. Its
 changes are listed under "Unreleased" in the [changelog](CHANGELOG.md).
@@ -59,6 +62,21 @@ files do not record which version made them. Read the response text before
 relying on any result. The full list of known
 mistakes is in
 [how a verdict is decided](docs/support_and_limitations.md#how-a-verdict-is-decided).
+
+---
+
+## Roadmap
+
+**Planned, not built: protection against the attacks it tests.** The goal is one
+tool that finds where AI models give in to prompt injection and also protects
+applications against those attacks. Only the testing part exists today.
+
+The planned protection would be controls around the model, such as checking
+whether a tool call is allowed before it runs, rather than better prompts alone.
+Building it has not started, the design may change, and there is no date or
+promise of a release. Do not rely on Invariant to protect an application.
+
+The plan is described in the [phased build plan](docs/phased_build_plan.md).
 
 ---
 
@@ -289,6 +307,5 @@ For setup and workflow details, see:
 
 ## Background Paper
 
-[whitepaper.md](docs/whitepaper.md) explains prompt injection and describes
-design ideas for defending against it. This repository does not implement those
-defenses.
+[whitepaper.md](docs/whitepaper.md) explains prompt injection and outlines the
+planned design for defending against it. That design is not built.
