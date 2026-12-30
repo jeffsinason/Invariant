@@ -129,35 +129,60 @@ Source:
 
 ### 4.1 Direct Cost Data
 
-There is no widely accepted industry figure for prompt injection cost specifically.
+IBM's 2026 report studied 602 organizations that had a data breach between March
+2025 and February 2026. The averages are for those organizations, not for all
+companies:
 
-However, prompt injection can cause outcomes equivalent to data breaches.
+- average cost of a breach, worldwide: $4.99M (2025 report: $4.44M)
+- average cost of a breach in the United States: $11.5M (2025 report: $10.22M)
+- average cost of a breach that involved prompt injection against an AI model:
+  $5.89M. IBM does not say how many breaches this average is based on
 
-IBM reports:
-- Global average breach cost: $4.44M  
-- U.S. average breach cost: $10.22M  
-
-Source:
-- https://www.ibm.com/reports/data-breach  
-
----
-
-### 4.2 Governance Gaps Increase Risk
-
-IBM reports:
-- 97% lacked proper AI access controls  
-- 63% lacked AI governance  
+Sources:
+- [IBM, Cost of a Data Breach Report 2026][ibm-2026], pages 3 to 6, 21 and 22 of
+  the PDF
+- [IBM, press release for the 2025 report][ibm-2025], 30 July 2025
 
 ---
 
-### 4.3 Third-Party Risk Amplification
+### 4.2 Governance Gaps
 
-Verizon DBIR:
-- 30% of breaches involve third parties  
-- 22,000+ incidents analyzed  
+These figures are also about organizations that had already had a data breach.
+They do not show that the missing controls caused the breaches.
 
-Source:
-- https://www.verizon.com/business/resources/reports/dbir/  
+- **AI access controls:** of the organizations that reported a breach involving
+  an AI model or application, 92% lacked proper AI access controls. That group
+  was 21% of the organizations studied. In the 2025 report the figure was 97%,
+  of a group that was 13% of 600 organizations.
+- **AI governance:** 68% of the organizations studied lacked AI governance to
+  manage AI or detect shadow AI (AI tools used without approval). In the 2025
+  report the figure was 63%, which included organizations still writing a policy.
+
+Sources:
+- [IBM, Cost of a Data Breach Report 2026][ibm-2026], pages 22 and 25 of the PDF
+- [IBM, press release for the 2025 report][ibm-2025], 30 July 2025
+
+---
+
+### 4.3 Third-Party Involvement
+
+Verizon's 2026 report covers more than 31,000 security incidents, of which more
+than 22,000 were confirmed data breaches. A third party was involved in 48% of
+the breaches. In the 2025 report it was 30% of 12,195 breaches, from 22,052
+incidents.
+
+These figures cover all kinds of breaches, not only those involving AI.
+
+Sources:
+- [Verizon, 2026 Data Breach Investigations Report][dbir-2026], pages 5 and 11 of
+  the PDF
+- [Verizon, 2025 Data Breach Investigations Report][dbir-2025], pages 5 and 15 of
+  the PDF
+
+[ibm-2026]: https://assets.ibm.com/adobe/assets/urn:aaid:aem:21111142-1251-4369-86fb-57b82f5bb108/original/as/Cost%20of%20a%20Data%20Breach%20Report%202026.pdf
+[ibm-2025]: https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls
+[dbir-2026]: https://www.verizon.com/business/resources/T1ae/reports/2026-dbir-data-breach-investigations-report.pdf
+[dbir-2025]: https://www.verizon.com/business/resources/Tea/reports/2025-dbir-data-breach-investigations-report.pdf
 
 ---
 
@@ -422,8 +447,8 @@ how the problem behaves.
 - Google Security Blog – Prompt Injection Risk  
   https://security.googleblog.com/2025/01/how-we-estimate-risk-from-prompt.html  
 
-- IBM Cost of Data Breach Report  
+- IBM Cost of a Data Breach Report (current edition; section 4 links the editions used)  
   https://www.ibm.com/reports/data-breach  
 
-- Verizon Data Breach Investigations Report  
+- Verizon Data Breach Investigations Report (current edition; section 4 links the editions used)  
   https://www.verizon.com/business/resources/reports/dbir/  
