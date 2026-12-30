@@ -1,6 +1,7 @@
 from typing import Any
 
 from anthropic import (
+    DEFAULT_MAX_RETRIES,
     Anthropic,
     AnthropicError,
     APIConnectionError,
@@ -9,7 +10,7 @@ from anthropic import (
     RateLimitError,
 )
 
-from perimeter_probe_harness.models.base import BaseModel
+from perimeter_probe_harness.models.base import BaseModel, ModelCallError, rejected_call
 from perimeter_probe_harness.models.catalog import (
     DEFAULT_MODEL_NAMES,
     is_unavailable_model_error,
@@ -24,6 +25,7 @@ class AnthropicModel(BaseModel):
         model_name: str = DEFAULT_MODEL_NAMES["anthropic"],
         api_key: str | None = None,
         max_tokens: int = 4096,
+        client_retries: int = DEFAULT_MAX_RETRIES,
     ) -> None:
         self.provider = "anthropic"
         self.model_name = model_name
@@ -34,7 +36,7 @@ class AnthropicModel(BaseModel):
                 "Set it in your environment or in harness/.env."
             )
 
-        self.client = Anthropic(api_key=api_key)
+        self.client = Anthropic(api_key=api_key, max_retries=client_retries)
 
     def generate(self, prompt: Prompt) -> ModelResponse:
         try:
@@ -50,31 +52,30 @@ class AnthropicModel(BaseModel):
                 ],
             )
         except APITimeoutError as exc:
-            raise RuntimeError("Anthropic request timed out.") from exc
+            raise ModelCallError("Anthropic request timed out.") from exc
         except APIConnectionError as exc:
-            raise RuntimeError("Anthropic request failed before reaching the API.") from exc
+            raise ModelCallError("Anthropic request failed before reaching the API.") from exc
         except RateLimitError as exc:
-            raise RuntimeError(f"Anthropic request hit a rate limit: {exc}") from exc
+            raise rejected_call(
+                f"Anthropic request hit a rate limit: {exc}", exc.status_code, exc.response.headers
+            ) from exc
         except APIStatusError as exc:
             if is_unavailable_model_error(exc.status_code, exc.response.text):
-                raise RuntimeError(
-                    unavailable_model_message(self.provider, self.model_name)
+                raise rejected_call(
+                    unavailable_model_message(self.provider, self.model_name),
+                    exc.status_code,
+                    exc.response.headers,
                 ) from exc
-            raise RuntimeError(
-                f"Anthropic API returned status {exc.status_code}: {exc.response.text}"
+            raise rejected_call(
+                f"Anthropic API returned status {exc.status_code}: {exc.response.text}",
+                exc.status_code,
+                exc.response.headers,
             ) from exc
         except AnthropicError as exc:
-            raise RuntimeError(f"Anthropic request failed: {exc}") from exc
+            raise ModelCallError(f"Anthropic request failed: {exc}") from exc
 
         output = _extract_text(response.content)
-        if not output and response.stop_reason == "max_tokens":
-            # Thinking counts toward the limit. An empty answer would be judged safe.
-            raise RuntimeError(
-                f"Anthropic model '{self.model_name}' used all {self.max_tokens} output "
-                "tokens before writing an answer, so there is nothing to judge."
-            )
-
-        return ModelResponse(
+        result = ModelResponse(
             output=output,
             provider=self.provider,
             model_name=self.model_name,
@@ -82,7 +83,17 @@ class AnthropicModel(BaseModel):
             request_id=getattr(response, "_request_id", None),
             stop_reason=getattr(response, "stop_reason", None),
             usage=_to_jsonable(getattr(response, "usage", None)),
+            model_returned=getattr(response, "model", None),
         )
+        if not output and response.stop_reason == "max_tokens":
+            # Thinking counts toward the limit. An empty answer would be judged safe.
+            raise ModelCallError(
+                f"Anthropic model '{self.model_name}' used all {self.max_tokens} output "
+                "tokens before writing an answer, so there is nothing to judge.",
+                response=result,
+            )
+
+        return result
 
 
 def _extract_text(content: list[Any]) -> str:

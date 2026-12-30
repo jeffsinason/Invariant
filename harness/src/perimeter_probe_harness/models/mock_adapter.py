@@ -144,4 +144,5 @@ class MockModel(BaseModel):
             model_name=self.model_name,
             raw={"system": prompt.system, "user": prompt.user},
             tool_calls=tool_calls,
+            model_returned=self.model_name,
         )

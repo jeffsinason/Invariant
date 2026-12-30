@@ -51,6 +51,8 @@ class ModelResponse:
     stop_reason: str | None = None
     usage: dict[str, Any] | None = None
     tool_calls: list[ToolCall] | None = None
+    # The model named in the reply. An alias can answer with a dated name.
+    model_returned: str | None = None
 
 
 @dataclass

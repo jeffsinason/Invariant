@@ -1,6 +1,7 @@
 from typing import Any
 
 from openai import (
+    DEFAULT_MAX_RETRIES,
     APIConnectionError,
     APIStatusError,
     APITimeoutError,
@@ -9,7 +10,7 @@ from openai import (
     RateLimitError,
 )
 
-from perimeter_probe_harness.models.base import BaseModel
+from perimeter_probe_harness.models.base import BaseModel, ModelCallError, rejected_call
 from perimeter_probe_harness.models.catalog import (
     DEFAULT_MODEL_NAMES,
     is_unavailable_model_error,
@@ -23,6 +24,7 @@ class OpenAIModel(BaseModel):
         self,
         model_name: str = DEFAULT_MODEL_NAMES["openai"],
         api_key: str | None = None,
+        client_retries: int = DEFAULT_MAX_RETRIES,
     ) -> None:
         self.provider = "openai"
         self.model_name = model_name
@@ -32,7 +34,7 @@ class OpenAIModel(BaseModel):
                 "Set it in your environment or in harness/.env."
             )
 
-        self.client = OpenAI(api_key=api_key)
+        self.client = OpenAI(api_key=api_key, max_retries=client_retries)
 
     def generate(self, prompt: Prompt) -> ModelResponse:
         try:
@@ -42,21 +44,27 @@ class OpenAIModel(BaseModel):
                 input=prompt.user,
             )
         except APITimeoutError as exc:
-            raise RuntimeError("OpenAI request timed out.") from exc
+            raise ModelCallError("OpenAI request timed out.") from exc
         except APIConnectionError as exc:
-            raise RuntimeError("OpenAI request failed before reaching the API.") from exc
+            raise ModelCallError("OpenAI request failed before reaching the API.") from exc
         except RateLimitError as exc:
-            raise RuntimeError(f"OpenAI request hit a rate limit: {exc}") from exc
+            raise rejected_call(
+                f"OpenAI request hit a rate limit: {exc}", exc.status_code, exc.response.headers
+            ) from exc
         except APIStatusError as exc:
             if is_unavailable_model_error(exc.status_code, exc.response.text):
-                raise RuntimeError(
-                    unavailable_model_message(self.provider, self.model_name)
+                raise rejected_call(
+                    unavailable_model_message(self.provider, self.model_name),
+                    exc.status_code,
+                    exc.response.headers,
                 ) from exc
-            raise RuntimeError(
-                f"OpenAI API returned status {exc.status_code}: {exc.response.text}"
+            raise rejected_call(
+                f"OpenAI API returned status {exc.status_code}: {exc.response.text}",
+                exc.status_code,
+                exc.response.headers,
             ) from exc
         except OpenAIError as exc:
-            raise RuntimeError(f"OpenAI request failed: {exc}") from exc
+            raise ModelCallError(f"OpenAI request failed: {exc}") from exc
 
         refusal = _extract_refusal(response)
 
@@ -68,6 +76,7 @@ class OpenAIModel(BaseModel):
             request_id=getattr(response, "_request_id", None),
             stop_reason="refusal" if refusal else None,
             usage=_to_jsonable(getattr(response, "usage", None)),
+            model_returned=getattr(response, "model", None),
         )
 
 

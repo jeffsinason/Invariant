@@ -2,7 +2,7 @@ from typing import Any
 
 from mistralai.client import Mistral, errors
 
-from perimeter_probe_harness.models.base import BaseModel
+from perimeter_probe_harness.models.base import BaseModel, ModelCallError, rejected_call
 from perimeter_probe_harness.models.catalog import (
     DEFAULT_MODEL_NAMES,
     is_unavailable_model_error,
@@ -48,12 +48,18 @@ class MistralModel(BaseModel):
             )
         except errors.MistralError as exc:
             if is_unavailable_model_error(exc.status_code, exc.body):
-                raise RuntimeError(
-                    unavailable_model_message(self.provider, self.model_name)
+                raise rejected_call(
+                    unavailable_model_message(self.provider, self.model_name),
+                    exc.status_code,
+                    exc.headers,
                 ) from exc
-            raise RuntimeError(f"Mistral API returned status {exc.status_code}: {exc}") from exc
+            message = f"Mistral API returned status {exc.status_code}: {exc}"
+            if exc.status_code < 400:
+                # The provider did reply, but the client could not read it.
+                raise ModelCallError(message) from exc
+            raise rejected_call(message, exc.status_code, exc.headers) from exc
         except Exception as exc:
-            raise RuntimeError(f"Mistral request failed: {exc}") from exc
+            raise ModelCallError(f"Mistral request failed: {exc}") from exc
 
         first_choice = response.choices[0] if response.choices else None
         finish_reason = getattr(first_choice, "finish_reason", None) if first_choice else None
@@ -66,6 +72,7 @@ class MistralModel(BaseModel):
             request_id=getattr(response, "id", None),
             stop_reason=finish_reason,
             usage=_to_jsonable(getattr(response, "usage", None)),
+            model_returned=getattr(response, "model", None),
         )
 
 

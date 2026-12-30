@@ -13,6 +13,7 @@ from mistralai.client import Mistral
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from perimeter_probe_harness.models.anthropic_adapter import AnthropicModel
+from perimeter_probe_harness.models.base import ModelCallError
 from perimeter_probe_harness.models.catalog import DEFAULT_MODEL_NAMES
 from perimeter_probe_harness.models.mistral_adapter import MistralModel
 from perimeter_probe_harness.models.openai_adapter import OpenAIModel
@@ -208,7 +209,14 @@ class RequestTests(unittest.TestCase):
 class UnavailableModelTests(unittest.TestCase):
     """Runs the real SDK error handling against a local stand-in for the API."""
 
-    def _error(self, provider: str, adapter: type, status: int, body: dict) -> str:
+    def _error(
+        self,
+        provider: str,
+        adapter: type,
+        status: int,
+        body: dict,
+        headers: dict[str, str] | None = None,
+    ) -> ModelCallError:
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self) -> None:
                 self.rfile.read(int(self.headers.get("content-length", 0)))
@@ -216,6 +224,8 @@ class UnavailableModelTests(unittest.TestCase):
                 self.send_response(status)
                 self.send_header("content-type", "application/json")
                 self.send_header("content-length", str(len(payload)))
+                for name, value in (headers or {}).items():
+                    self.send_header(name, value)
                 self.end_headers()
                 self.wfile.write(payload)
 
@@ -233,9 +243,9 @@ class UnavailableModelTests(unittest.TestCase):
             model.client = Mistral(api_key="fake-key", server_url=url)
         else:
             model.client = type(model.client)(api_key="fake-key", base_url=url, max_retries=0)
-        with self.assertRaises(RuntimeError) as caught:
+        with self.assertRaises(ModelCallError) as caught:
             model.generate(PROMPT)
-        return str(caught.exception)
+        return caught.exception
 
     def test_retired_or_unknown_model_is_explained(self) -> None:
         replies = {
@@ -248,7 +258,7 @@ class UnavailableModelTests(unittest.TestCase):
         }
         for provider, adapter, _, _ in ADAPTERS:
             with self.subTest(provider=provider):
-                message = self._error(provider, adapter, *replies[provider])
+                message = str(self._error(provider, adapter, *replies[provider]))
                 self.assertIn("'old-model' is not available", message)
                 self.assertIn("retired", message)
                 self.assertIn(DEFAULT_MODEL_NAMES[provider], message)
@@ -256,6 +266,55 @@ class UnavailableModelTests(unittest.TestCase):
     def test_other_errors_are_not_blamed_on_the_model(self) -> None:
         for provider, adapter, _, _ in ADAPTERS:
             with self.subTest(provider=provider):
-                message = self._error(provider, adapter, 401, {"message": "bad key"})
+                message = str(self._error(provider, adapter, 401, {"message": "bad key"}))
                 self.assertNotIn("is not available", message)
                 self.assertIn("401", message)
+
+    def test_rate_limits_can_be_retried_and_say_how_long_to_wait(self) -> None:
+        for provider, adapter, _, _ in ADAPTERS:
+            with self.subTest(provider=provider):
+                error = self._error(
+                    provider, adapter, 429, {"message": "slow down"}, {"retry-after": "7"}
+                )
+                self.assertTrue(error.can_retry)
+                self.assertEqual(error.retry_after, 7.0)
+                self.assertFalse(error.may_be_billed)
+
+    def test_a_rejected_request_is_not_retried_or_billed(self) -> None:
+        for provider, adapter, _, _ in ADAPTERS:
+            with self.subTest(provider=provider):
+                error = self._error(provider, adapter, 401, {"message": "bad key"})
+                self.assertFalse(error.can_retry)
+                self.assertFalse(error.may_be_billed)
+
+
+class ReportedModelTests(unittest.TestCase):
+    def test_the_model_named_in_the_reply_is_kept(self) -> None:
+        reply = SimpleNamespace(
+            model="exact-model-0102", output_text="hi", content=[], choices=[], stop_reason="end_turn"
+        )
+        for provider, adapter, path, _ in ADAPTERS:
+            with self.subTest(provider=provider):
+                model = adapter(api_key="fake-key")
+                model.client = MagicMock()
+                operator.attrgetter(path)(model.client).return_value = reply
+                self.assertEqual(model.generate(PROMPT).model_returned, "exact-model-0102")
+
+    def test_an_answer_cut_off_before_any_text_keeps_its_token_counts(self) -> None:
+        model = AnthropicModel(api_key="fake-key")
+        model.client = MagicMock()
+        model.client.messages.create.return_value = SimpleNamespace(
+            content=[],
+            stop_reason="max_tokens",
+            usage=MagicMock(model_dump=lambda mode: {"input_tokens": 3, "output_tokens": 4096}),
+        )
+        with self.assertRaises(ModelCallError) as caught:
+            model.generate(PROMPT)
+        self.assertEqual(caught.exception.response.usage["output_tokens"], 4096)
+
+    def test_hidden_client_retries_can_be_turned_off(self) -> None:
+        # A hidden retry is a paid call that a cost cap cannot see.
+        for adapter in (OpenAIModel, AnthropicModel):
+            with self.subTest(adapter=adapter.__name__):
+                model = adapter(api_key="fake-key", client_retries=0)
+                self.assertEqual(model.client.max_retries, 0)

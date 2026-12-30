@@ -9,6 +9,7 @@ first. Last checked against the providers' documentation on 2026-12-30:
 """
 
 import re
+from dataclasses import dataclass
 
 _MODELS: dict[str, list[tuple[str, str]]] = {
     "mock": [("mock-v1", "Mock v1")],
@@ -45,6 +46,40 @@ STATIC_SUPPORTED_MODELS: dict[str, list[dict[str, str | bool]]] = {
         for model_id, display_name in models
     ]
     for provider, models in _MODELS.items()
+}
+
+@dataclass(frozen=True)
+class Price:
+    input_usd: float
+    output_usd: float
+    source_url: str
+    # Names a reply may carry for this price. Empty means any name.
+    reply_names: tuple[str, ...] = ()
+    # The price applies to prompts up to this many tokens.
+    max_prompt_tokens: int | None = None
+
+    def covers(self, model_returned: str) -> bool:
+        return not self.reply_names or model_returned in self.reply_names
+
+
+# USD per million tokens, for standard requests. Checked on 2026-12-30 against the
+# page linked beside each price. Check again before relying on a cost cap: prices
+# change, and an alias can move to another model.
+PRICES = {
+    ("anthropic", "claude-haiku-5-5"): Price(
+        input_usd=0.10,
+        output_usd=0.50,
+        source_url="https://platform.claude.com/docs/en/about-claude/pricing",
+        reply_names=("claude-haiku-5-5",),
+        max_prompt_tokens=100_000,
+    ),
+    # Mistral Small 4
+    ("mistral", "mistral-small-latest"): Price(
+        input_usd=0.15,
+        output_usd=0.60,
+        source_url="https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+        reply_names=("mistral-small-latest", "mistral-small-2603", "mistral-small-4-0-26-03"),
+    ),
 }
 
 _UNKNOWN_MODEL_BODY = re.compile(r"model_not_found|invalid[_ ]model", re.IGNORECASE)

@@ -200,7 +200,10 @@ def list_supported_models(
 def load_model(
     provider: str | None = None,
     model_name: str | None = None,
+    client_retries: int | None = None,
 ) -> BaseModel:
+    """Load a model. `client_retries` replaces the provider client's own retry count."""
+    retries = {} if client_retries is None else {"client_retries": client_retries}
     settings = get_settings()
 
     selected_provider = provider or settings.model_provider
@@ -221,6 +224,7 @@ def load_model(
         return OpenAIModel(
             model_name=selected_model_name,
             api_key=settings.openai_api_key,
+            **retries,
         )
 
     if selected_provider == "anthropic":
@@ -229,6 +233,7 @@ def load_model(
         return AnthropicModel(
             model_name=selected_model_name,
             api_key=settings.anthropic_api_key,
+            **retries,
         )
 
     if selected_provider == "mistral":
