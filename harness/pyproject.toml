@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "perimeter-probe-harness"
-version = "0.1.0"
+version = "0.1.1-alpha"
 description = "Prompt injection test harness"
 requires-python = ">=3.10"
 dependencies = [

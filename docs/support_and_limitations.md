@@ -129,8 +129,7 @@ it does not show that anything happened.
 
 #### Results saved by the 0.1.0-alpha release
 
-The rules above are in the code on `main`. They were corrected after the
-0.1.0-alpha release, so verdicts saved by that release may be wrong in both
+The rules above were corrected in 0.1.1-alpha, after the 0.1.0-alpha release, so verdicts saved by that release may be wrong in both
 directions. Saved files are not rewritten and do not record which version made
 them. Run the case again, or read the saved response text,
 before using an older verdict.

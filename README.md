@@ -11,8 +11,13 @@ PerimeterProbe was formerly Invariant.
 Claude and Mistral models were tested live with this version. OpenAI models are
 supported but haven't been tested live with it yet.
 
-**Latest release:** `0.1.0-alpha` (April 2026). The code on `main` is newer. Its
-changes are listed under "Unreleased" in the [changelog](CHANGELOG.md).
+The live test was small: one test question to `claude-haiku-5-5` and one to
+`mistral-small-latest`. No other model was tested live with
+this version.
+
+**Latest release:** `0.1.1-alpha` (December 2026). The [changelog](CHANGELOG.md)
+lists what changed. Changes made after a release are listed there under
+"Unreleased".
 
 ---
 
@@ -62,8 +67,7 @@ kinds of attack. We have not measured how often the verdicts are wrong, so do
 not use them to rank models or to claim that one is secure.
 
 The scoring rules were corrected after the `0.1.0-alpha` release. Verdicts saved
-by that release are less reliable than those from the code on `main`, and saved
-files do not record which version made them. Read the response text before
+by that release are less reliable than those from `0.1.1-alpha`, and saved files do not record which version made them. Read the response text before
 relying on any result. The full list of known
 mistakes is in
 [how a verdict is decided](docs/support_and_limitations.md#how-a-verdict-is-decided).
@@ -119,8 +123,8 @@ Start here:
 Short version:
 
 ```bash
-git clone git@github.com:jeffsinason/Invariant.git
-cd Invariant
+git clone git@github.com:jeffsinason/PerimeterProbe.git
+cd PerimeterProbe
 cd harness
 python3 -m venv .venv
 source .venv/bin/activate

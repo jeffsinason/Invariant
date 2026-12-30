@@ -104,7 +104,7 @@ These risks are central to EchoForgeX's research direction: securing AI systems 
 
 ## 6.1 High-Level Structure
 
-Invariant/
+PerimeterProbe/
 ├── docs/
 │   ├── initial_product_context.md
 │   └── whitepaper.md

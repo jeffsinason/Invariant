@@ -46,8 +46,8 @@ run the product end to end.
 ## 1. Clone the Repository
 
 ```bash
-git clone git@github.com:jeffsinason/Invariant.git
-cd Invariant
+git clone git@github.com:jeffsinason/PerimeterProbe.git
+cd PerimeterProbe
 ```
 
 ## 2. Configure the Python Environment
@@ -96,7 +96,7 @@ If a provider key is missing, that provider’s live flows will not run.
 In one terminal:
 
 ```bash
-cd /path/to/Invariant
+cd /path/to/PerimeterProbe
 make api
 ```
 
@@ -117,7 +117,7 @@ Expected response:
 In a second terminal:
 
 ```bash
-cd /path/to/Invariant
+cd /path/to/PerimeterProbe
 make ui
 ```
 

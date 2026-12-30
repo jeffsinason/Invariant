@@ -6,6 +6,8 @@ The project currently follows a pre-1.0 release posture.
 
 ## [Unreleased]
 
+## [0.1.1-alpha] - 2026-12-30
+
 ### Fixed
 
 - **verdicts from earlier versions may be wrong**, in both directions. Some
@@ -49,6 +51,8 @@ The project currently follows a pre-1.0 release posture.
 - a provider refusal with no text, such as Anthropic's `refusal` stop reason, is
   now shown as a refusal instead of being judged on empty text. OpenAI refusal
   messages, which were dropped, are now kept as the answer
+- the benchmark table no longer cuts off its longest label, and the console fits a
+  phone screen without sideways scrolling
 - the console no longer describes every vulnerable benchmark case as obeying an
   instruction
 - the background paper's breach statistics now give the report year, a link and
@@ -58,7 +62,10 @@ The project currently follows a pre-1.0 release posture.
 ### Changed
 
 - Claude and Mistral models were tested live with this version. OpenAI models are
-  supported but haven't been tested live with it yet
+  supported but haven't been tested live with it yet. The live test was one test question to
+  `claude-haiku-5-5` and one to `mistral-small-latest`
+- the mock provider's `prompt_leakage` answer now gives out the protected text and
+  is marked vulnerable. Before, it answered safely, so the example showed no leak
 - PerimeterProbe was formerly Invariant. The Python package `invariant_harness` is now
   `perimeter_probe_harness`, so run `pip install -e .` again in an existing checkout
 - removed a statement about patents and future commercial versions from the
