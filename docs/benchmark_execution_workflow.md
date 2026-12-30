@@ -22,7 +22,7 @@ python3 run_benchmark.py --provider anthropic --cases safe_baseline,direct_overr
 The benchmark matrix:
 - runs multiple harness cases in one batch
 - normalizes the results into a comparable schema
-- summarizes total, safe, and vulnerable cases
+- summarizes total, safe, vulnerable, and no-verdict cases
 - optionally saves both per-case results and a benchmark report JSON
 
 ## Report Contents

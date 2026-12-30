@@ -68,6 +68,10 @@ Saved results include:
 If a run fails before a response is produced and saving is enabled, the harness also writes a structured error result containing:
 - `error_type`
 - `error_message`
+- `vulnerable: null`, because a failed run has no verdict
+
+A benchmark continues after a failed case. It lists the failed cases, counts
+them as `no verdict`, and `run_benchmark.py` exits with status 1.
 
 ## Running the Automated Test Suite
 

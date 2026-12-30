@@ -334,7 +334,7 @@ Add and refine:
 - richer run comparison
 - richer benchmark comparison
 - clearer provider-difference views
-- family-level filters and risk-oriented sorting
+- family-level filters and vulnerable-first sorting
 
 ### Phase 4 — UI Test Coverage
 

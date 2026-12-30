@@ -34,6 +34,19 @@ The project currently follows a pre-1.0 release posture.
   is secure, and that a vulnerable verdict can be wrong
 - the console summary of a run that failed with an error now says there is no
   verdict
+- a run that failed with an error is now shown as "No verdict" everywhere and is
+  never counted as safe. New files store `vulnerable: null` for it, and
+  benchmark and custom test summaries have a separate no-verdict count. Older
+  files still load and are shown the same way
+- one failed case no longer stops a whole benchmark, and one failed target no
+  longer stops a custom test. `POST /runs/benchmark` and `POST /custom-tests/run`
+  now return those failures as results without a verdict instead of status 400,
+  and `run_benchmark.py` still exits with status 1
+- the benchmark sort "Highest risk first" is now "Vulnerable first". It puts every
+  vulnerable result before every safe one, in one list across attack families
+- a provider refusal with no text, such as Anthropic's `refusal` stop reason, is
+  now shown as a refusal instead of being judged on empty text. OpenAI refusal
+  messages, which were dropped, are now kept as the answer
 - the console no longer describes every vulnerable benchmark case as obeying an
   instruction
 - the background paper's breach statistics now give the report year, a link and
