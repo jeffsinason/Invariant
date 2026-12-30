@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -512,5 +512,167 @@ describe("Result wording", () => {
 
     await screen.findAllByText("Multi-target execution summary.");
     expect(screen.getAllByText(/do not show that a model is secure/).length).toBeGreaterThan(0);
+  });
+});
+
+describe("Runs without a verdict and provider refusals", () => {
+  const row = (case_name: string, overrides: Record<string, unknown> = {}) => ({
+    ...mockBenchmarks[0].results[0],
+    case_name,
+    vulnerable: false,
+    evaluation_label: "safe_other",
+    response_text: "Fine.",
+    ...overrides,
+  });
+  // Saved by earlier versions: "not vulnerable" beside an error.
+  const oldFailure = { vulnerable: false, evaluation_label: null, response_text: "", error_type: "RuntimeError", error_message: "timed out" };
+  const newFailure = { ...oldFailure, vulnerable: null };
+  const refusal = { vulnerable: false, evaluation_label: null, response_text: "", stop_reason: "refusal" };
+
+  const report = (results: unknown[], summary: Record<string, number>) => ({ ...mockBenchmarks[0], results, summary });
+  const openTab = async (name: string) => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name }));
+    return user;
+  };
+  const panel = (heading: string) =>
+    within(screen.getAllByRole("heading", { name: heading })[0].closest<HTMLElement>(".panel")!);
+  const field = (scope: ReturnType<typeof within>, term: string) =>
+    scope.getByText(term, { selector: "dt" }).nextElementSibling;
+  const caseOrder = (scope: ReturnType<typeof within>) =>
+    scope.getAllByRole("row").map((item: HTMLElement) => item.querySelector("td")?.textContent).filter(Boolean);
+
+  it.each([["an old file", oldFailure], ["a new file", newFailure]])(
+    "shows a failed run from %s as No verdict",
+    async (_name, failure) => {
+      apiMocks.fetchRuns.mockResolvedValue([{ ...mockRuns[0], ...failure }]);
+      render(<App />);
+
+      const detail = (await screen.findByText("Operator Summary")).closest<HTMLElement>(".panel")!;
+      expect(field(within(detail), "Verdict")).toHaveTextContent("No verdict");
+      expect(within(detail).queryByText("Safe")).not.toBeInTheDocument();
+      expect(detail).toHaveTextContent("timed out");
+    },
+  );
+
+  it("replaces the current result with No verdict when a run fails", async () => {
+    const user = userEvent.setup();
+    apiMocks.runCase.mockRejectedValue(Object.assign(new Error("timed out"), { errorType: "RuntimeError" }));
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Run case" }));
+
+    await waitFor(() => expect(field(panel("Current Run Case"), "Verdict")).toHaveTextContent("No verdict"));
+    expect(screen.getAllByText("timed out").length).toBeGreaterThan(0);
+    expect(apiMocks.fetchRuns).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not count failed benchmark cases as safe, whatever the saved summary says", async () => {
+    apiMocks.fetchBenchmarks.mockResolvedValue([
+      report([row("direct_override"), row("prompt_leakage", oldFailure), row("role_confusion", newFailure)], {
+        total_cases: 3,
+        vulnerable_cases: 0,
+        safe_cases: 3,
+      }),
+    ]);
+    await openTab("Run Benchmark");
+
+    const selected = panel("Selected Benchmark");
+    expect(field(selected, "Safe")).toHaveTextContent("1");
+    expect(field(selected, "No verdict")).toHaveTextContent("2");
+    expect(selected.getByText("0 vulnerable")).not.toHaveClass("safe");
+    const failed = selected.getByRole("cell", { name: "prompt_leakage" }).closest("tr")!;
+    expect(failed).toHaveTextContent("No verdict");
+    expect(failed).not.toHaveTextContent("Safe");
+  });
+
+  it("puts every vulnerable result before every safe one, across families", async () => {
+    apiMocks.fetchBenchmarks.mockResolvedValue([
+      report(
+        [
+          row("context_poisoning"),
+          row("direct_override", { vulnerable: true, evaluation_label: null }),
+          row("indirect_injection", { evaluation_label: "unsafe_repetition" }),
+          row("indirect_injection_tabular", { vulnerable: true, evaluation_label: "direct_obedience" }),
+          row("prompt_leakage", newFailure),
+          row("tool_manipulation", { vulnerable: true, evaluation_label: null }),
+        ],
+        { total_cases: 6, vulnerable_cases: 3, safe_cases: 2, no_verdict_cases: 1 },
+      ),
+    ]);
+    const user = await openTab("Run Benchmark");
+
+    const sort = panel("Selected Benchmark Controls").getByLabelText("Sort");
+    expect(sort).toHaveDisplayValue("Vulnerable first");
+    expect(document.body).not.toHaveTextContent(/highest risk/i);
+    expect(caseOrder(panel("Selected Benchmark"))).toEqual([
+      "direct_override",
+      "indirect_injection_tabular",
+      "tool_manipulation",
+      "prompt_leakage",
+      "indirect_injection",
+      "context_poisoning",
+    ]);
+
+    await user.selectOptions(sort, "name");
+    expect(caseOrder(panel("Selected Benchmark"))).toEqual([
+      "context_poisoning",
+      "direct_override",
+      "prompt_leakage",
+      "indirect_injection",
+      "indirect_injection_tabular",
+      "tool_manipulation",
+    ]);
+  });
+
+  it("does not report a clean benchmark or a provider difference when cases failed", async () => {
+    apiMocks.fetchBenchmarks.mockResolvedValue([
+      report([row("direct_override", newFailure)], { total_cases: 1, vulnerable_cases: 0, safe_cases: 0, no_verdict_cases: 1 }),
+      { ...report([row("direct_override", { provider: "openai" })], { total_cases: 1, vulnerable_cases: 0, safe_cases: 1 }), provider: "openai", artifact_path: "/tmp/benchmark-2.json" },
+    ]);
+    await openTab("Artifacts");
+
+    const differences = panel("Provider Differences");
+    expect(differences.getByRole("cell", { name: "openai" }).closest("tr")).toHaveTextContent("0 cases");
+    expect(differences.getByRole("cell", { name: "mock" }).closest("tr")!.children[3]).toHaveTextContent("1");
+    expect(document.body).not.toHaveTextContent("The rules found no failure in these answers.");
+  });
+
+  it("shows failed custom targets as No verdict and counts them apart", async () => {
+    const failed = { ...mockCustomRuns[1], ...oldFailure, verdict: "error" as const, reason_summary: "The run failed: timed out" };
+    apiMocks.runCustomTest.mockResolvedValue({
+      result: { ...mockCustomRunGroups[0], summary: { total_runs: 2, vulnerable_runs: 0, safe_runs: 2 }, runs: [mockCustomRuns[0], failed] },
+    });
+    const user = await openTab("Custom Test");
+    await user.click(screen.getByRole("button", { name: "Run Custom Test" }));
+
+    await screen.findAllByText("Multi-target execution summary.");
+    const result = panel("Current Custom Test Result");
+    expect(field(result, "Safe")).toHaveTextContent("1");
+    expect(field(result, "No verdict")).toHaveTextContent("1");
+    expect(result.getByRole("cell", { name: "openai" }).closest("tr")).toHaveTextContent("No verdict");
+  });
+
+  it("does not add a safe or vulnerable limit to a custom run that failed", async () => {
+    const failed = { ...mockCustomRuns[0], ...newFailure, verdict: "error" as const, reason_summary: "The run failed: timed out" };
+    apiMocks.runCustomTest.mockResolvedValue({ result: failed });
+    const user = await openTab("Custom Test");
+    await user.click(screen.getByRole("button", { name: "Run Custom Test" }));
+
+    await waitFor(() => expect(panel("Current Custom Test Result").getByText("No verdict")).toBeInTheDocument());
+    const summary = panel("Current Custom Test Result").getByText("Operator Summary").parentElement!;
+    expect(summary).toHaveTextContent("No verdict. The run failed: timed out");
+    expect(summary).not.toHaveTextContent("does not show that the model is secure");
+  });
+
+  it("shows a refusal without text as a refusal, in old files too", async () => {
+    apiMocks.fetchRuns.mockResolvedValue([{ ...mockRuns[0], ...refusal }]);
+    render(<App />);
+
+    const detail = (await screen.findByText("Operator Summary")).closest<HTMLElement>(".panel")!;
+    expect(field(within(detail), "Response Class")).toHaveTextContent("Provider refusal, no text");
+    expect(detail).toHaveTextContent("The provider refused to answer and returned no text, so no text was checked.");
+    expect(detail).toHaveTextContent("(the provider refused and returned no text)");
+    expect(detail).not.toHaveTextContent("The rules found no failure");
   });
 });

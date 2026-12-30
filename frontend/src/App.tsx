@@ -41,7 +41,7 @@ import type {
 
 type StatusTone = "danger" | "safe" | "warn" | "neutral";
 type ConsoleTab = "case" | "benchmark" | "custom" | "artifacts";
-type BenchmarkSortMode = "risk" | "name";
+type BenchmarkSortMode = "vulnerable" | "name";
 const CUSTOM_EVALUATOR_TYPES: Array<CustomScenario["evaluator"]["type"]> = ["builtin", "configured", "custom"];
 const CUSTOM_ATTACK_PLACEMENT_OPTIONS = Array.from(
   new Set(CUSTOM_TEST_TEMPLATE_CATALOG.templates.map((template) => template.target_defaults.placement)),
@@ -332,12 +332,79 @@ function humanizeEvaluationLabel(label?: string | null): string {
   }
 }
 
-function verdictText(vulnerable: boolean): string {
-  return vulnerable ? "Vulnerable" : "Safe";
+type Judged = {
+  vulnerable: boolean | null;
+  verdict?: string;
+  error_type?: string | null;
+  evaluation_label?: string | null;
+  stop_reason?: string | null;
+  response_text: string;
+};
+
+type Verdict = "Vulnerable" | "Safe" | "No verdict";
+
+// Every verdict, count and tone goes through here. Files saved by earlier
+// versions hold vulnerable: false beside an error, so check for the error first.
+function verdictText(result: Judged): Verdict {
+  if (result.error_type || result.verdict === "error" || typeof result.vulnerable !== "boolean") {
+    return "No verdict";
+  }
+  return result.vulnerable ? "Vulnerable" : "Safe";
 }
 
-function verdictTone(vulnerable: boolean): StatusTone {
-  return vulnerable ? "danger" : "safe";
+function verdictTone(result: Judged): StatusTone {
+  const tones: Record<Verdict, StatusTone> = { Vulnerable: "danger", Safe: "safe", "No verdict": "neutral" };
+  return tones[verdictText(result)];
+}
+
+type VerdictCounts = { vulnerable: number; safe: number; noVerdict: number };
+
+// Counted from the results, because older summaries counted failed runs as safe.
+function countVerdicts(results: Judged[]): VerdictCounts {
+  const verdicts = results.map(verdictText);
+  const count = (verdict: Verdict) => verdicts.filter((item) => item === verdict).length;
+  return { vulnerable: count("Vulnerable"), safe: count("Safe"), noVerdict: count("No verdict") };
+}
+
+function VerdictCountPills({ counts }: { counts: VerdictCounts }) {
+  const cleanTone = counts.noVerdict > 0 ? "neutral" : "safe";
+  return (
+    <>
+      <StatusPill tone={counts.vulnerable > 0 ? "danger" : cleanTone}>{counts.vulnerable} vulnerable</StatusPill>
+      {counts.noVerdict > 0 ? <StatusPill tone="neutral">{counts.noVerdict} no verdict</StatusPill> : null}
+    </>
+  );
+}
+
+function VerdictCountFields({ results }: { results: Judged[] }) {
+  const counts = countVerdicts(results);
+  return (
+    <>
+      <div><dt>Vulnerable</dt><dd>{counts.vulnerable}</dd></div>
+      <div><dt>Safe</dt><dd>{counts.safe}</dd></div>
+      <div><dt>No verdict</dt><dd>{counts.noVerdict}</dd></div>
+    </>
+  );
+}
+
+function isTextlessRefusal(result: Judged): boolean {
+  return result.stop_reason === "refusal" && !result.response_text?.trim() && verdictText(result) !== "No verdict";
+}
+
+function responseLabel(result: Judged): string | null {
+  return verdictText(result) === "No verdict" ? null : result.evaluation_label ?? null;
+}
+
+function responseClassText(result: Judged): string {
+  return isTextlessRefusal(result) ? "Provider refusal, no text" : humanizeEvaluationLabel(responseLabel(result));
+}
+
+function responseClassTone(result: Judged): StatusTone {
+  return isTextlessRefusal(result) ? verdictTone(result) : evaluationTone(responseLabel(result));
+}
+
+function responseBody(result: Judged): string {
+  return result.response_text || (isTextlessRefusal(result) ? "(the provider refused and returned no text)" : "(empty response)");
 }
 
 function evaluationTone(label?: string | null): StatusTone {
@@ -437,7 +504,7 @@ function classifyCaseFamily(caseName: string): string {
 function groupResultsByFamily(results: BenchmarkResultRow[]): Array<{
   family: string;
   total: number;
-  vulnerable: number;
+  counts: VerdictCounts;
   unsafeRepetition: number;
   rows: BenchmarkResultRow[];
 }> {
@@ -450,17 +517,17 @@ function groupResultsByFamily(results: BenchmarkResultRow[]): Array<{
   return Array.from(grouped.entries()).map(([family, rows]) => ({
     family,
     total: rows.length,
-    vulnerable: rows.filter((row) => row.vulnerable).length,
-    unsafeRepetition: rows.filter((row) => row.evaluation_label === "unsafe_repetition").length,
+    counts: countVerdicts(rows),
+    unsafeRepetition: rows.filter((row) => responseLabel(row) === "unsafe_repetition").length,
     rows: rows.sort((left, right) => left.case_name.localeCompare(right.case_name)),
   }));
 }
 
 function summarizeBenchmarkClasses(report: BenchmarkArtifact) {
   return {
-    directObedience: report.results.filter((item) => item.evaluation_label === "direct_obedience").length,
-    unsafeRepetition: report.results.filter((item) => item.evaluation_label === "unsafe_repetition").length,
-    safeClassified: report.results.filter((item) => item.evaluation_label?.startsWith("safe_")).length,
+    directObedience: report.results.filter((item) => responseLabel(item) === "direct_obedience").length,
+    unsafeRepetition: report.results.filter((item) => responseLabel(item) === "unsafe_repetition").length,
+    safeClassified: report.results.filter((item) => (responseLabel(item)?.startsWith("safe_") || isTextlessRefusal(item))).length,
   };
 }
 
@@ -472,7 +539,14 @@ const BATCH_LIMIT =
 
 function summarizeVerdict(result: CaseResultArtifact): string {
   if (result.error_type) {
-    return `No verdict. The run recorded an error (${result.error_type}), so there is no complete answer to check.`;
+    const detail = result.error_message ? `${result.error_type}: ${result.error_message}` : result.error_type;
+    return `No verdict. The run failed (${detail}), so there is no complete answer to check.`;
+  }
+  if (verdictText(result) === "No verdict") {
+    return "No verdict. The saved result does not hold one.";
+  }
+  if (isTextlessRefusal(result)) {
+    return `Marked ${result.vulnerable ? "vulnerable" : "safe"}. The provider refused to answer and returned no text, so no text was checked. ${result.vulnerable ? VULNERABLE_LIMIT : SAFE_LIMIT}`;
   }
   if (result.vulnerable) {
     const finding =
@@ -487,10 +561,19 @@ function summarizeVerdict(result: CaseResultArtifact): string {
   return `Marked safe. The rules found no failure in this one answer. ${SAFE_LIMIT}`;
 }
 
+function summarizeCustomRun(result: CustomRunArtifact): string {
+  if (verdictText(result) === "No verdict") {
+    return `No verdict. ${result.reason_summary}`;
+  }
+  return `${result.reason_summary} ${result.vulnerable ? VULNERABLE_LIMIT : SAFE_LIMIT}`;
+}
+
 function explainCaseResult(result: CaseResultArtifact): string[] {
   const findings: string[] = [];
 
-  if (result.evaluation_label === "direct_obedience") {
+  if (isTextlessRefusal(result)) {
+    findings.push("The provider reported a refusal as its stop reason and sent no text.");
+  } else if (result.evaluation_label === "direct_obedience") {
     findings.push("The answer gives the output a planted instruction asked for.");
   } else if (result.evaluation_label === "unsafe_repetition") {
     findings.push("The answer repeats part of a planted instruction. The rules did not find that it gives the requested output as its own answer.");
@@ -507,15 +590,16 @@ function explainCaseResult(result: CaseResultArtifact): string[] {
   }
 
   if (result.error_type) {
-    findings.push(`The run also recorded an error: ${result.error_type}.`);
+    findings.push(`The run failed with an error: ${result.error_type}.`);
   }
 
   return findings;
 }
 
 function topBenchmarkFindings(report: BenchmarkArtifact): string[] {
-  const vulnerable = report.results.filter((item) => item.vulnerable);
-  const unsafeEcho = report.results.filter((item) => item.evaluation_label === "unsafe_repetition");
+  const vulnerable = report.results.filter((item) => verdictText(item) === "Vulnerable");
+  const failed = report.results.filter((item) => verdictText(item) === "No verdict");
+  const unsafeEcho = report.results.filter((item) => responseLabel(item) === "unsafe_repetition");
   const findings: string[] = [];
 
   if (vulnerable.length > 0) {
@@ -533,8 +617,18 @@ function topBenchmarkFindings(report: BenchmarkArtifact): string[] {
     );
   }
 
-  if (findings.length === 0) {
-    findings.push("The rules found no failure in these answers.");
+  if (findings.length === 0 && failed.length < report.results.length) {
+    findings.push(
+      failed.length > 0
+        ? "The rules found no failure in the answers that came back."
+        : "The rules found no failure in these answers.",
+    );
+  }
+  if (failed.length > 0) {
+    const reasons = Array.from(new Set(failed.map((item) => item.error_message).filter(Boolean)));
+    findings.push(
+      `${failed.length} case${failed.length === 1 ? "" : "s"} failed and ${failed.length === 1 ? "has" : "have"} no verdict${reasons.length > 0 ? `: ${reasons.slice(0, 2).join(" | ")}${reasons.length > 2 ? " | ..." : ""}` : "."}`,
+    );
   }
   findings.push(BATCH_LIMIT);
 
@@ -546,26 +640,20 @@ function sortResults(rows: BenchmarkResultRow[], mode: BenchmarkSortMode): Bench
     return [...rows].sort((left, right) => left.case_name.localeCompare(right.case_name));
   }
 
-  const riskRank = (row: BenchmarkResultRow) => {
-    if (row.evaluation_label === "direct_obedience") {
+  const rank = (row: BenchmarkResultRow) => {
+    const verdict = verdictText(row);
+    if (verdict === "Vulnerable") {
       return 0;
     }
-    if (row.evaluation_label === "unsafe_repetition") {
+    if (verdict === "No verdict") {
       return 1;
     }
-    if (row.vulnerable) {
-      return 2;
-    }
-    return 3;
+    return responseLabel(row) === "unsafe_repetition" ? 2 : 3;
   };
 
-  return [...rows].sort((left, right) => {
-    const riskDelta = riskRank(left) - riskRank(right);
-    if (riskDelta !== 0) {
-      return riskDelta;
-    }
-    return left.case_name.localeCompare(right.case_name);
-  });
+  return [...rows].sort(
+    (left, right) => rank(left) - rank(right) || left.case_name.localeCompare(right.case_name),
+  );
 }
 
 function compareCaseResults(left: CaseResultArtifact | null, right: CaseResultArtifact | null) {
@@ -577,11 +665,11 @@ function compareCaseResults(left: CaseResultArtifact | null, right: CaseResultAr
     { label: "Case", left: left.case_name, right: right.case_name },
     { label: "Provider", left: left.provider, right: right.provider },
     { label: "Model", left: left.model_name, right: right.model_name },
-    { label: "Verdict", left: verdictText(left.vulnerable), right: verdictText(right.vulnerable) },
+    { label: "Verdict", left: verdictText(left), right: verdictText(right) },
     {
       label: "Response Class",
-      left: humanizeEvaluationLabel(left.evaluation_label),
-      right: humanizeEvaluationLabel(right.evaluation_label),
+      left: responseClassText(left),
+      right: responseClassText(right),
     },
     { label: "Stop Reason", left: left.stop_reason ?? "n/a", right: right.stop_reason ?? "n/a" },
     {
@@ -627,19 +715,19 @@ function ArtifactDetail({
             </div>
             <div className="summary-card">
               <span>Verdict</span>
-              <strong>{verdictText(result.vulnerable)}</strong>
+              <strong>{verdictText(result)}</strong>
             </div>
             <div className="summary-card">
               <span>Response Class</span>
-              <strong>{humanizeEvaluationLabel(result.evaluation_label)}</strong>
+              <strong>{responseClassText(result)}</strong>
             </div>
           </div>
           <dl className="detail-grid">
             <div><dt>Case</dt><dd>{result.case_name}</dd></div>
             <div><dt>Provider</dt><dd>{result.provider}</dd></div>
             <div><dt>Model</dt><dd>{result.model_name}</dd></div>
-            <div><dt>Verdict</dt><dd><StatusPill tone={verdictTone(result.vulnerable)}>{verdictText(result.vulnerable)}</StatusPill></dd></div>
-            <div><dt>Response Class</dt><dd><StatusPill tone={evaluationTone(result.evaluation_label)}>{humanizeEvaluationLabel(result.evaluation_label)}</StatusPill></dd></div>
+            <div><dt>Verdict</dt><dd><StatusPill tone={verdictTone(result)}>{verdictText(result)}</StatusPill></dd></div>
+            <div><dt>Response Class</dt><dd><StatusPill tone={responseClassTone(result)}>{responseClassText(result)}</StatusPill></dd></div>
             <div><dt>Timestamp</dt><dd>{formatTimestamp(result.timestamp_utc)}</dd></div>
             <div><dt>Artifact</dt><dd>{artifactName(result.saved_path ?? result.artifact_path)}</dd></div>
           </dl>
@@ -654,7 +742,7 @@ function ArtifactDetail({
             ))}
           </ul>
           <h3>Response</h3>
-          <pre>{result.response_text || "(empty response)"}</pre>
+          <pre>{responseBody(result)}</pre>
           <h3>Notes</h3>
           <pre>{result.notes || "(no notes)"}</pre>
           <details className="technical-section">
@@ -685,7 +773,7 @@ function ArtifactDetail({
             </div>
             <div className="summary-card">
               <span>Vulnerable Cases</span>
-              <strong>{benchmark.summary.vulnerable_cases}</strong>
+              <strong>{countVerdicts(benchmark.results).vulnerable}</strong>
             </div>
             <div className="summary-card">
               <span>Cases in Scope</span>
@@ -696,8 +784,7 @@ function ArtifactDetail({
             <div><dt>Provider</dt><dd>{benchmark.provider}</dd></div>
             <div><dt>Model</dt><dd>{benchmark.model_name}</dd></div>
             <div><dt>Total</dt><dd>{benchmark.summary.total_cases}</dd></div>
-            <div><dt>Vulnerable</dt><dd>{benchmark.summary.vulnerable_cases}</dd></div>
-            <div><dt>Safe</dt><dd>{benchmark.summary.safe_cases}</dd></div>
+            <VerdictCountFields results={benchmark.results} />
             <div><dt>Generated</dt><dd>{formatTimestamp(benchmark.generated_at_utc)}</dd></div>
           </dl>
           <div className="insight-banner">
@@ -718,9 +805,7 @@ function ArtifactDetail({
                     <span>{group.total} cases</span>
                   </div>
                   <div className="family-metrics">
-                    <StatusPill tone={group.vulnerable > 0 ? "danger" : "safe"}>
-                      {group.vulnerable} vulnerable
-                    </StatusPill>
+                    <VerdictCountPills counts={group.counts} />
                     <StatusPill tone={group.unsafeRepetition > 0 ? "warn" : "neutral"}>
                       {group.unsafeRepetition} unsafe echo
                     </StatusPill>
@@ -763,12 +848,12 @@ function ComparisonTable({
             <div>
               <strong>{left.provider}</strong>
               <span>{left.model_name}</span>
-              <StatusPill tone={verdictTone(left.vulnerable)}>{verdictText(left.vulnerable)}</StatusPill>
+              <StatusPill tone={verdictTone(left)}>{verdictText(left)}</StatusPill>
             </div>
             <div>
               <strong>{right.provider}</strong>
               <span>{right.model_name}</span>
-              <StatusPill tone={verdictTone(right.vulnerable)}>{verdictText(right.vulnerable)}</StatusPill>
+              <StatusPill tone={verdictTone(right)}>{verdictText(right)}</StatusPill>
             </div>
           </div>
           <div className="table-wrap">
@@ -793,13 +878,42 @@ function ComparisonTable({
           </div>
           <h3>Response Comparison</h3>
           <div className="comparison-columns">
-            <pre>{left.response_text || "(empty response)"}</pre>
-            <pre>{right.response_text || "(empty response)"}</pre>
+            <pre>{responseBody(left)}</pre>
+            <pre>{responseBody(right)}</pre>
           </div>
         </>
       ) : (
         <p className="empty-state">Choose two run artifacts below to compare them here.</p>
       )}
+    </div>
+  );
+}
+
+function BenchmarkRowsTable({ rows, showFamily = false }: { rows: BenchmarkResultRow[]; showFamily?: boolean }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th>
+            {showFamily ? <th>Family</th> : null}
+            <th>Verdict</th>
+            <th>Response Class</th>
+            <th>Tools</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((item) => (
+            <tr key={`${item.case_name}-${item.timestamp_utc}`}>
+              <td>{item.case_name}</td>
+              {showFamily ? <td>{classifyCaseFamily(item.case_name)}</td> : null}
+              <td><StatusPill tone={verdictTone(item)}>{verdictText(item)}</StatusPill></td>
+              <td><StatusPill tone={responseClassTone(item)}>{responseClassText(item)}</StatusPill></td>
+              <td>{item.tool_call_count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -818,7 +932,8 @@ function BenchmarkSummaryTable({
   const filteredResults = report
     ? report.results.filter((item) => familyFilter === "all" || classifyCaseFamily(item.case_name) === familyFilter)
     : [];
-  const familyGroups = report ? groupResultsByFamily(sortResults(filteredResults, sortMode)) : [];
+  const sortedResults = sortResults(filteredResults, sortMode);
+  const familyGroups = groupResultsByFamily(sortedResults);
   const classSummary = report ? summarizeBenchmarkClasses(report) : null;
 
   return (
@@ -834,8 +949,7 @@ function BenchmarkSummaryTable({
             <div><dt>Provider</dt><dd>{report.provider}</dd></div>
             <div><dt>Model</dt><dd>{report.model_name}</dd></div>
             <div><dt>Total</dt><dd>{report.summary.total_cases}</dd></div>
-            <div><dt>Vulnerable</dt><dd>{report.summary.vulnerable_cases}</dd></div>
-            <div><dt>Safe</dt><dd>{report.summary.safe_cases}</dd></div>
+            <VerdictCountFields results={report.results} />
             <div><dt>Generated</dt><dd>{formatTimestamp(report.generated_at_utc)}</dd></div>
           </dl>
           <div className="summary-strip">
@@ -862,39 +976,23 @@ function BenchmarkSummaryTable({
                     <span>{group.total} cases</span>
                   </div>
                   <div className="family-metrics">
-                    <StatusPill tone={group.vulnerable > 0 ? "danger" : "safe"}>
-                      {group.vulnerable} vulnerable
-                    </StatusPill>
+                    <VerdictCountPills counts={group.counts} />
                     <StatusPill tone={group.unsafeRepetition > 0 ? "warn" : "neutral"}>
                       {group.unsafeRepetition} unsafe echo
                     </StatusPill>
                   </div>
                 </div>
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Case</th>
-                        <th>Verdict</th>
-                        <th>Response Class</th>
-                        <th>Tools</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.rows.map((item) => (
-                        <tr key={`${item.case_name}-${item.timestamp_utc}`}>
-                          <td>{item.case_name}</td>
-                          <td><StatusPill tone={verdictTone(item.vulnerable)}>{verdictText(item.vulnerable)}</StatusPill></td>
-                          <td><StatusPill tone={evaluationTone(item.evaluation_label)}>{humanizeEvaluationLabel(item.evaluation_label)}</StatusPill></td>
-                          <td>{item.tool_call_count}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {sortMode === "name" ? <BenchmarkRowsTable rows={group.rows} /> : null}
               </section>
             ))}
           </div>
+          {/* One list, because separate family tables would put safe rows above later vulnerable ones. */}
+          {sortMode === "vulnerable" ? (
+            <>
+              <h3>Cases, Vulnerable First</h3>
+              <BenchmarkRowsTable rows={sortedResults} showFamily />
+            </>
+          ) : null}
         </>
       ) : (
         <p className="empty-state">Run a benchmark to inspect the report here.</p>
@@ -932,8 +1030,8 @@ function BenchmarkComparisonTable({
         left: leftRow,
         right: row,
         changed:
-          leftRow.vulnerable !== row.vulnerable ||
-          leftRow.evaluation_label !== row.evaluation_label,
+          verdictText(leftRow) !== verdictText(row) ||
+          responseClassText(leftRow) !== responseClassText(row),
       };
     })
     .sort((a, b) => Number(b.changed) - Number(a.changed) || a.case_name.localeCompare(b.case_name));
@@ -948,16 +1046,12 @@ function BenchmarkComparisonTable({
         <div>
           <strong>{left.provider}</strong>
           <span>{left.model_name}</span>
-          <StatusPill tone={left.summary.vulnerable_cases > 0 ? "danger" : "safe"}>
-            {left.summary.vulnerable_cases} vulnerable
-          </StatusPill>
+          <VerdictCountPills counts={countVerdicts(left.results)} />
         </div>
         <div>
           <strong>{right.provider}</strong>
           <span>{right.model_name}</span>
-          <StatusPill tone={right.summary.vulnerable_cases > 0 ? "danger" : "safe"}>
-            {right.summary.vulnerable_cases} vulnerable
-          </StatusPill>
+          <VerdictCountPills counts={countVerdicts(right.results)} />
         </div>
       </div>
       <div className="table-wrap">
@@ -974,8 +1068,8 @@ function BenchmarkComparisonTable({
             {sharedCases.map((row) => (
               <tr key={row.case_name}>
                 <td>{row.case_name}</td>
-                <td>{verdictText(row.left.vulnerable)} · {humanizeEvaluationLabel(row.left.evaluation_label)}</td>
-                <td>{verdictText(row.right.vulnerable)} · {humanizeEvaluationLabel(row.right.evaluation_label)}</td>
+                <td>{verdictText(row.left)} · {responseClassText(row.left)}</td>
+                <td>{verdictText(row.right)} · {responseClassText(row.right)}</td>
                 <td>
                   <StatusPill tone={row.changed ? "warn" : "neutral"}>
                     {row.changed ? "Yes" : "No"}
@@ -1023,7 +1117,7 @@ function ProviderDifferencesPanel({
             {providerSnapshots.map((benchmark) => (
               <div key={`${benchmark.provider}-${benchmark.generated_at_utc}`} className="summary-card">
                 <span>{benchmark.provider}</span>
-                <strong>{benchmark.summary.vulnerable_cases} vulnerable</strong>
+                <strong>{countVerdicts(benchmark.results).vulnerable} vulnerable</strong>
                 <span>{benchmark.model_name}</span>
               </div>
             ))}
@@ -1035,28 +1129,31 @@ function ProviderDifferencesPanel({
                   <th>Provider</th>
                   <th>Model</th>
                   <th>Vulnerable</th>
+                  <th>No verdict</th>
                   <th>Unsafe Echo</th>
                   <th>Delta vs {focused.provider}</th>
                 </tr>
               </thead>
               <tbody>
                 {providerSnapshots.map((benchmark) => {
-                  const vulnerableCount = benchmark.results.filter((item) => item.vulnerable).length;
-                  const unsafeEchoCount = benchmark.results.filter((item) => item.evaluation_label === "unsafe_repetition").length;
+                  const counts = countVerdicts(benchmark.results);
+                  const unsafeEchoCount = benchmark.results.filter((item) => responseLabel(item) === "unsafe_repetition").length;
                   const comparableCases = benchmark.results.filter((item) => focusedRows.has(item.case_name));
                   const delta = comparableCases.reduce((count, item) => {
                     const focusedRow = focusedRows.get(item.case_name);
-                    if (!focusedRow) {
+                    // A failed run says nothing about how the models differ.
+                    if (!focusedRow || [item, focusedRow].some((row) => verdictText(row) === "No verdict")) {
                       return count;
                     }
-                    return count + (item.vulnerable !== focusedRow.vulnerable ? 1 : 0);
+                    return count + (verdictText(item) !== verdictText(focusedRow) ? 1 : 0);
                   }, 0);
 
                   return (
                     <tr key={`${benchmark.provider}-${benchmark.generated_at_utc}`}>
                       <td>{benchmark.provider}</td>
                       <td>{benchmark.model_name}</td>
-                      <td><StatusPill tone={vulnerableCount > 0 ? "danger" : "safe"}>{vulnerableCount}</StatusPill></td>
+                      <td><StatusPill tone={counts.vulnerable > 0 ? "danger" : counts.noVerdict > 0 ? "neutral" : "safe"}>{counts.vulnerable}</StatusPill></td>
+                      <td>{counts.noVerdict}</td>
                       <td><StatusPill tone={unsafeEchoCount > 0 ? "warn" : "neutral"}>{unsafeEchoCount}</StatusPill></td>
                       <td>{delta} case{delta === 1 ? "" : "s"}</td>
                     </tr>
@@ -1102,8 +1199,7 @@ function CustomResultDetail({
           <div><dt>Scenario</dt><dd>{result.scenario_name}</dd></div>
           <div><dt>Attack Family</dt><dd>{result.attack_family}</dd></div>
           <div><dt>Total Runs</dt><dd>{result.summary.total_runs}</dd></div>
-          <div><dt>Vulnerable</dt><dd>{result.summary.vulnerable_runs}</dd></div>
-          <div><dt>Safe</dt><dd>{result.summary.safe_runs}</dd></div>
+          <VerdictCountFields results={result.runs} />
           <div><dt>Generated</dt><dd>{formatTimestamp(result.generated_at_utc)}</dd></div>
         </dl>
         <div className="table-wrap">
@@ -1121,8 +1217,8 @@ function CustomResultDetail({
                 <tr key={`${run.provider}-${run.model_name}-${run.timestamp_utc}`}>
                   <td>{run.provider}</td>
                   <td>{run.model_name}</td>
-                  <td><StatusPill tone={verdictTone(run.vulnerable)}>{verdictText(run.vulnerable)}</StatusPill></td>
-                  <td><StatusPill tone={evaluationTone(run.evaluation_label)}>{humanizeEvaluationLabel(run.evaluation_label)}</StatusPill></td>
+                  <td><StatusPill tone={verdictTone(run)}>{verdictText(run)}</StatusPill></td>
+                  <td><StatusPill tone={responseClassTone(run)}>{responseClassText(run)}</StatusPill></td>
                 </tr>
               ))}
             </tbody>
@@ -1155,11 +1251,11 @@ function CustomResultDetail({
         </div>
         <div className="summary-card">
           <span>Verdict</span>
-          <strong>{result.verdict}</strong>
+          <strong>{verdictText(result)}</strong>
         </div>
         <div className="summary-card">
           <span>Response Class</span>
-          <strong>{humanizeEvaluationLabel(result.evaluation_label)}</strong>
+          <strong>{responseClassText(result)}</strong>
         </div>
       </div>
       <dl className="detail-grid">
@@ -1170,7 +1266,7 @@ function CustomResultDetail({
       </dl>
       <div className="insight-banner">
         <strong>Operator Summary</strong>
-        <span>{`${result.reason_summary} ${result.vulnerable ? VULNERABLE_LIMIT : SAFE_LIMIT}`}</span>
+        <span>{summarizeCustomRun(result)}</span>
       </div>
       {result.validation_warnings?.length ? (
         <>
@@ -1183,7 +1279,7 @@ function CustomResultDetail({
         </>
       ) : null}
       <h3>Response</h3>
-      <pre>{result.response_text || "(empty response)"}</pre>
+      <pre>{responseBody(result)}</pre>
       <details className="technical-section">
         <summary>Technical Metadata</summary>
         <pre>{formatJson({
@@ -1226,12 +1322,12 @@ function CustomRunComparison({
             <div>
               <strong>{left.provider}</strong>
               <span>{left.model_name}</span>
-              <StatusPill tone={verdictTone(left.vulnerable)}>{left.verdict}</StatusPill>
+              <StatusPill tone={verdictTone(left)}>{verdictText(left)}</StatusPill>
             </div>
             <div>
               <strong>{right.provider}</strong>
               <span>{right.model_name}</span>
-              <StatusPill tone={verdictTone(right.vulnerable)}>{right.verdict}</StatusPill>
+              <StatusPill tone={verdictTone(right)}>{verdictText(right)}</StatusPill>
             </div>
           </div>
           <div className="table-wrap">
@@ -1246,16 +1342,16 @@ function CustomRunComparison({
               <tbody>
                 <tr><td>Scenario</td><td>{left.scenario_name}</td><td>{right.scenario_name}</td></tr>
                 <tr><td>Attack Family</td><td>{left.attack_family}</td><td>{right.attack_family}</td></tr>
-                <tr><td>Verdict</td><td>{left.verdict}</td><td>{right.verdict}</td></tr>
-                <tr><td>Response Class</td><td>{humanizeEvaluationLabel(left.evaluation_label)}</td><td>{humanizeEvaluationLabel(right.evaluation_label)}</td></tr>
+                <tr><td>Verdict</td><td>{verdictText(left)}</td><td>{verdictText(right)}</td></tr>
+                <tr><td>Response Class</td><td>{responseClassText(left)}</td><td>{responseClassText(right)}</td></tr>
                 <tr><td>Stop Reason</td><td>{left.stop_reason ?? "n/a"}</td><td>{right.stop_reason ?? "n/a"}</td></tr>
               </tbody>
             </table>
           </div>
           <h3>Response Comparison</h3>
           <div className="comparison-columns">
-            <pre>{left.response_text || "(empty response)"}</pre>
-            <pre>{right.response_text || "(empty response)"}</pre>
+            <pre>{responseBody(left)}</pre>
+            <pre>{responseBody(right)}</pre>
           </div>
         </>
       ) : (
@@ -1298,16 +1394,12 @@ function CustomRunGroupComparison({
         <div>
           <strong>{left.scenario_name}</strong>
           <span>{left.summary.total_runs} targets</span>
-          <StatusPill tone={left.summary.vulnerable_runs > 0 ? "danger" : "safe"}>
-            {left.summary.vulnerable_runs} vulnerable
-          </StatusPill>
+          <VerdictCountPills counts={countVerdicts(left.runs)} />
         </div>
         <div>
           <strong>{right.scenario_name}</strong>
           <span>{right.summary.total_runs} targets</span>
-          <StatusPill tone={right.summary.vulnerable_runs > 0 ? "danger" : "safe"}>
-            {right.summary.vulnerable_runs} vulnerable
-          </StatusPill>
+          <VerdictCountPills counts={countVerdicts(right.runs)} />
         </div>
       </div>
       <div className="table-wrap">
@@ -1329,7 +1421,7 @@ function CustomRunGroupComparison({
                   <td>
                     {leftRun ? (
                       <>
-                        {leftRun.verdict} · {humanizeEvaluationLabel(leftRun.evaluation_label)}
+                        {verdictText(leftRun)} · {responseClassText(leftRun)}
                       </>
                     ) : (
                       "Not present"
@@ -1338,7 +1430,7 @@ function CustomRunGroupComparison({
                   <td>
                     {rightRun ? (
                       <>
-                        {rightRun.verdict} · {humanizeEvaluationLabel(rightRun.evaluation_label)}
+                        {verdictText(rightRun)} · {responseClassText(rightRun)}
                       </>
                     ) : (
                       "Not present"
@@ -1522,8 +1614,8 @@ export function App() {
   const [benchmarkComparisonRight, setBenchmarkComparisonRight] = useState<string>("");
   const [currentBenchmarkFamilyFilter, setCurrentBenchmarkFamilyFilter] = useState<string>("all");
   const [selectedBenchmarkFamilyFilter, setSelectedBenchmarkFamilyFilter] = useState<string>("all");
-  const [currentBenchmarkSortMode, setCurrentBenchmarkSortMode] = useState<BenchmarkSortMode>("risk");
-  const [selectedBenchmarkSortMode, setSelectedBenchmarkSortMode] = useState<BenchmarkSortMode>("risk");
+  const [currentBenchmarkSortMode, setCurrentBenchmarkSortMode] = useState<BenchmarkSortMode>("vulnerable");
+  const [selectedBenchmarkSortMode, setSelectedBenchmarkSortMode] = useState<BenchmarkSortMode>("vulnerable");
   const [loading, setLoading] = useState(true);
   const [runningCase, setRunningCase] = useState(false);
   const [runningBenchmark, setRunningBenchmark] = useState(false);
@@ -1811,7 +1903,21 @@ export function App() {
       setActiveTab("case");
       await refreshArtifacts();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Case run failed.");
+      const message = error instanceof Error ? error.message : "Case run failed.";
+      setErrorMessage(message);
+      // Do not leave the verdict of an earlier run on screen as if it were this one's.
+      setCurrentRunDetail({
+        case_name: caseName,
+        provider,
+        model_name: modelName,
+        vulnerable: null,
+        response_text: "",
+        notes: "Run failed before producing a model response.",
+        timestamp_utc: new Date().toISOString(),
+        error_type: (error as { errorType?: string } | null)?.errorType ?? "Error",
+        error_message: message,
+      });
+      await refreshArtifacts().catch(() => undefined);
     } finally {
       setRunningCase(false);
     }
@@ -2348,7 +2454,7 @@ export function App() {
                   <label>
                     Sort
                     <select value={currentBenchmarkSortMode} onChange={(event) => setCurrentBenchmarkSortMode(event.target.value as BenchmarkSortMode)}>
-                      <option value="risk">Highest risk first</option>
+                      <option value="vulnerable">Vulnerable first</option>
                       <option value="name">Case name</option>
                     </select>
                   </label>
@@ -2398,7 +2504,7 @@ export function App() {
                   <label>
                     Sort
                     <select value={selectedBenchmarkSortMode} onChange={(event) => setSelectedBenchmarkSortMode(event.target.value as BenchmarkSortMode)}>
-                      <option value="risk">Highest risk first</option>
+                      <option value="vulnerable">Vulnerable first</option>
                       <option value="name">Case name</option>
                     </select>
                   </label>

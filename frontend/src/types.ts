@@ -25,7 +25,8 @@ export type CaseResultArtifact = {
   case_name: string;
   provider: string;
   model_name: string;
-  vulnerable: boolean;
+  // null: no verdict, because the run failed.
+  vulnerable: boolean | null;
   evaluation_label?: string | null;
   response_text: string;
   notes: string;
@@ -47,13 +48,16 @@ export type BenchmarkSummary = {
   total_cases: number;
   vulnerable_cases: number;
   safe_cases: number;
+  // Missing in files saved by earlier versions.
+  no_verdict_cases?: number;
 };
 
 export type BenchmarkResultRow = {
   case_name: string;
   provider: string;
   model_name: string;
-  vulnerable: boolean;
+  // null: no verdict, because the run failed.
+  vulnerable: boolean | null;
   evaluation_label?: string | null;
   response_text: string;
   request_id?: string | null;
@@ -62,6 +66,8 @@ export type BenchmarkResultRow = {
   tool_call_count: number;
   tool_call_names: string[];
   timestamp_utc: string;
+  error_type?: string | null;
+  error_message?: string | null;
 };
 
 export type BenchmarkArtifact = {
@@ -212,7 +218,8 @@ export type CustomRunArtifact = {
   model_name: string;
   variant_id?: string | null;
   verdict: "safe" | "vulnerable" | "error";
-  vulnerable: boolean;
+  // null: no verdict, because the run failed.
+  vulnerable: boolean | null;
   evaluation_label?: string | null;
   reason_summary: string;
   response_text: string;
@@ -221,6 +228,8 @@ export type CustomRunArtifact = {
   usage?: UsagePayload;
   tool_calls?: ToolCall[] | null;
   raw_response?: unknown;
+  error_type?: string | null;
+  error_message?: string | null;
   expected_outcome?: unknown;
   evaluator_snapshot?: unknown;
   scenario_snapshot?: unknown;
@@ -242,6 +251,8 @@ export type CustomRunGroupArtifact = {
     total_runs: number;
     vulnerable_runs: number;
     safe_runs: number;
+    // Missing in files saved by earlier versions.
+    no_verdict_runs?: number;
   };
   validation_warnings?: string[];
   runs: CustomRunArtifact[];

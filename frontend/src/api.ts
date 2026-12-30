@@ -30,7 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       typeof errorBody?.detail?.error_message === "string"
         ? errorBody.detail.error_message
         : `Request failed with status ${response.status}`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), { errorType: errorBody?.detail?.error_type });
   }
 
   return response.json() as Promise<T>;
